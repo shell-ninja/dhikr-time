@@ -1,0 +1,1392 @@
+{
+  "en": [
+    {
+      "number": 1,
+      "name": "الرَّحْمَنُ",
+      "transliteration": "Ar Rahmaan",
+      "translation": "The Most Merciful",
+      "meaning": "The One who has plenty of mercy for the believers and the blasphemers in this world and especially for the believers in the hereafter."
+    },
+    {
+      "number": 2,
+      "name": "الرَّحِيمُ",
+      "transliteration": "Ar Raheem",
+      "translation": "The Most Compassionate",
+      "meaning": "The One who has plenty of mercy for the believers."
+    },
+    {
+      "number": 3,
+      "name": "الْمَلِكُ",
+      "transliteration": "Al Malik",
+      "translation": "The King",
+      "meaning": "The Sovereign Lord, The One who has absolute ownership and authority over all creation."
+    },
+    {
+      "number": 4,
+      "name": "الْقُدُّوسُ",
+      "transliteration": "Al Quddus",
+      "translation": "The Most Holy",
+      "meaning": "The One who is pure from any imperfection and clear from children and adversaries."
+    },
+    {
+      "number": 5,
+      "name": "السَّلاَمُ",
+      "transliteration": "As Salaam",
+      "translation": "The Source of Peace",
+      "meaning": "The One who grants peace and calm to all creation."
+    },
+    {
+      "number": 6,
+      "name": "الْمُؤْمِنُ",
+      "transliteration": "Al Mu'min",
+      "translation": "The Guardian of Faith",
+      "meaning": "The One who grants safety and security to His creation."
+    },
+    {
+      "number": 7,
+      "name": "الْمُهَيْمِنُ",
+      "transliteration": "Al Muhaymin",
+      "translation": "The Guardian",
+      "meaning": "The One who witnesses the saying and deeds of His creatures."
+    },
+    {
+      "number": 8,
+      "name": "الْعَزِيزُ",
+      "transliteration": "Al Azeez",
+      "translation": "The Almighty",
+      "meaning": "The strong, the defeater who is not defeated."
+    },
+    {
+      "number": 9,
+      "name": "الْجَبَّارُ",
+      "transliteration": "Al Jabbaar",
+      "translation": "The Compeller",
+      "meaning": "The One that nothing happens in His dominion except that which He willed."
+    },
+    {
+      "number": 10,
+      "name": "الْمُتَكَبِّرُ",
+      "transliteration": "Al Mutakabbir",
+      "translation": "The Supreme",
+      "meaning": "The Supreme, The One who is supremely great and above all creation."
+    },
+    {
+      "number": 11,
+      "name": "الْخَالِقُ",
+      "transliteration": "Al Khaaliq",
+      "translation": "The Creator",
+      "meaning": "The One who brings everything from non-existence to existence."
+    },
+    {
+      "number": 12,
+      "name": "الْبَارِئُ",
+      "transliteration": "Al Baari",
+      "translation": "The Maker of Order",
+      "meaning": "The Maker, The Creator who has the power to materialize and proportion His creation."
+    },
+    {
+      "number": 13,
+      "name": "الْمُصَوِّرُ",
+      "transliteration": "Al Musawwir",
+      "translation": "The Shaper of Beauty",
+      "meaning": "The Fashioner, The One who forms His creatures in different shapes and forms."
+    },
+    {
+      "number": 14,
+      "name": "الْغَفَّارُ",
+      "transliteration": "Al Ghaffaar",
+      "translation": "The Forgiving",
+      "meaning": "The One who forgives the sins of His slaves time and time again."
+    },
+    {
+      "number": 15,
+      "name": "الْقَهَّارُ",
+      "transliteration": "Al Qahhaar",
+      "translation": "The Subduer",
+      "meaning": "The Subduer, The One who has perfect Power and absolute control over all things."
+    },
+    {
+      "number": 16,
+      "name": "الْوَهَّابُ",
+      "transliteration": "Al Wahhaab",
+      "translation": "The Bestower",
+      "meaning": "The One who is Generous in giving plenty without any return."
+    },
+    {
+      "number": 17,
+      "name": "الرَّزَّاقُ",
+      "transliteration": "Ar Razzaaq",
+      "translation": "The Provider",
+      "meaning": "The One who provides all the creatures their needs."
+    },
+    {
+      "number": 18,
+      "name": "الْفَتَّاحُ",
+      "transliteration": "Al Fattaah",
+      "translation": "The Opener",
+      "meaning": "The One who opens for His slaves the closed worldly and religious matters."
+    },
+    {
+      "number": 19,
+      "name": "اَلْعَلِيْمُ",
+      "transliteration": "Al 'Aleem",
+      "translation": "The All-Knowing",
+      "meaning": "The One nothing is absent from His knowledge."
+    },
+    {
+      "number": 20,
+      "name": "الْقَابِضُ",
+      "transliteration": "Al Qaabid",
+      "translation": "The Constrictor",
+      "meaning": "The One who constricts the sustenance by His wisdom."
+    },
+    {
+      "number": 21,
+      "name": "الْبَاسِطُ",
+      "transliteration": "Al Baasit",
+      "translation": "The Expander",
+      "meaning": "The One who expands and widens."
+    },
+    {
+      "number": 22,
+      "name": "الْخَافِضُ",
+      "transliteration": "Al Khaafid",
+      "translation": "The Abaser",
+      "meaning": "The One who lowers whoever He willed by His Destruction."
+    },
+    {
+      "number": 23,
+      "name": "الرَّافِعُ",
+      "transliteration": "Ar Raafi'",
+      "translation": "The Exalter",
+      "meaning": "The One who raises whoever He willed by His endowment."
+    },
+    {
+      "number": 24,
+      "name": "الْمُعِزُّ",
+      "transliteration": "Al Mu'iz",
+      "translation": "The Bestower of Honour",
+      "meaning": "He gives esteem to whoever He willed, hence there is no one to degrade Him."
+    },
+    {
+      "number": 25,
+      "name": "المُذِلُّ",
+      "transliteration": "Al Mudhil",
+      "translation": "The Humiliator",
+      "meaning": "The One who degrades whoever he willed, hence there is no one to give him esteem."
+    },
+    {
+      "number": 26,
+      "name": "السَّمِيعُ",
+      "transliteration": "As Samee'",
+      "translation": "The All-Hearing",
+      "meaning": "The One who Hears all things that are heard by His Eternal Hearing without an ear, instrument or organ."
+    },
+    {
+      "number": 27,
+      "name": "الْبَصِيرُ",
+      "transliteration": "Al Baseer",
+      "translation": "The All-Seeing",
+      "meaning": "The One who Sees all things that are seen by His Eternal Seeing without a pupil or any other instrument."
+    },
+    {
+      "number": 28,
+      "name": "الْحَكَمُ",
+      "transliteration": "Al Hakam",
+      "translation": "The Judge",
+      "meaning": "The One who is the judge, the arbitrator, the One who has the complete authority to decide between the creatures."
+    },
+    {
+      "number": 29,
+      "name": "الْعَدْلُ",
+      "transliteration": "Al 'Adl",
+      "translation": "The Just",
+      "meaning": "The One who is entitled to do what He does."
+    },
+    {
+      "number": 30,
+      "name": "اللَّطِيفُ",
+      "transliteration": "Al Lateef",
+      "translation": "The Subtle One",
+      "meaning": "The One who is kind to His slaves and endows upon them."
+    },
+    {
+      "number": 31,
+      "name": "الْخَبِيرُ",
+      "transliteration": "Al Khabeer",
+      "translation": "The All-Aware",
+      "meaning": "The One who knows the truth of things."
+    },
+    {
+      "number": 32,
+      "name": "الْحَلِيمُ",
+      "transliteration": "Al Haleem",
+      "translation": "The Forbearing",
+      "meaning": "The One who delays the punishment for those who deserve it and then He might forgive them."
+    },
+    {
+      "number": 33,
+      "name": "الْعَظِيمُ",
+      "transliteration": "Al 'Azeem",
+      "translation": "The Magnificent",
+      "meaning": "The One deserving the attributes of Exaltment, Glory, Extolement, and complete Majesty."
+    },
+    {
+      "number": 34,
+      "name": "الْغَفُورُ",
+      "transliteration": "Al Ghafoor",
+      "translation": "The Great Forgiver",
+      "meaning": "The One who forgives a lot."
+    },
+    {
+      "number": 35,
+      "name": "الشَّكُورُ",
+      "transliteration": "Ash Shakoor",
+      "translation": "The Rewarder of Thankfulness",
+      "meaning": "The One who gives a lot of reward for a little obedience."
+    },
+    {
+      "number": 36,
+      "name": "الْعَلِيُّ",
+      "transliteration": "Al 'Aliyy",
+      "translation": "The Most High",
+      "meaning": "The One who is clear from the attributes of the creatures."
+    },
+    {
+      "number": 37,
+      "name": "الْكَبِيرُ",
+      "transliteration": "Al Kabeer",
+      "translation": "The Most Great",
+      "meaning": "The One who is greater than everything in status."
+    },
+    {
+      "number": 38,
+      "name": "الْحَفِيظُ",
+      "transliteration": "Al Hafeez",
+      "translation": "The Preserver",
+      "meaning": "The One who protects whatever and whoever He willed to protect."
+    },
+    {
+      "number": 39,
+      "name": "المُقيِت",
+      "transliteration": "Al Muqeet",
+      "translation": "The Nourisher",
+      "meaning": "The One who has the Power."
+    },
+    {
+      "number": 40,
+      "name": "الْحسِيبُ",
+      "transliteration": "Al Haseeb",
+      "translation": "The Reckoner",
+      "meaning": "The One who gives the satisfaction."
+    },
+    {
+      "number": 41,
+      "name": "الْجَلِيلُ",
+      "transliteration": "Al Jaleel",
+      "translation": "The Majestic",
+      "meaning": "The One who is attributed with greatness of Power and Glory of status."
+    },
+    {
+      "number": 42,
+      "name": "الْكَرِيمُ",
+      "transliteration": "Al Kareem",
+      "translation": "The Generous",
+      "meaning": "The One who is clear from abjectness."
+    },
+    {
+      "number": 43,
+      "name": "الرَّقِيبُ",
+      "transliteration": "Ar Raqeeb",
+      "translation": "The Watchful One",
+      "meaning": "The One that nothing is absent from Him."
+    },
+    {
+      "number": 44,
+      "name": "الْمُجِيبُ",
+      "transliteration": "Al Mujeeb",
+      "translation": "The Responder to Prayer",
+      "meaning": "The One who answers the one in need if he asks Him and rescues the yearner if he calls upon Him."
+    },
+    {
+      "number": 45,
+      "name": "الْوَاسِعُ",
+      "transliteration": "Al Waasi'",
+      "translation": "The All-Encompassing",
+      "meaning": "The Knowledgeable; The One nothing is absent from His knowledge."
+    },
+    {
+      "number": 46,
+      "name": "الْحَكِيمُ",
+      "transliteration": "Al Hakeem",
+      "translation": "The Perfectly Wise",
+      "meaning": "The One who is correct in His doings."
+    },
+    {
+      "number": 47,
+      "name": "الْوَدُودُ",
+      "transliteration": "Al Wudood",
+      "translation": "The Loving One",
+      "meaning": "The One who loves His believing slaves and His believing slaves love Him."
+    },
+    {
+      "number": 48,
+      "name": "الْمَجِيدُ",
+      "transliteration": "Al Majeed",
+      "translation": "The Most Glorious One",
+      "meaning": "The One who is with perfect Power, High Status, Compassion, Generosity and Kindness."
+    },
+    {
+      "number": 49,
+      "name": "الْبَاعِثُ",
+      "transliteration": "Al Baa'ith",
+      "translation": "The Resurrector",
+      "meaning": "The One who resurrects His slaves after death for reward and/or punishment."
+    },
+    {
+      "number": 50,
+      "name": "الشَّهِيدُ",
+      "transliteration": "Ash Shaheed",
+      "translation": "The Witness",
+      "meaning": "The Witness, The One from whom nothing is hidden."
+    },
+    {
+      "number": 51,
+      "name": "الْحَقُّ",
+      "transliteration": "Al Haqq",
+      "translation": "The Truth",
+      "meaning": "The One who truly exists."
+    },
+    {
+      "number": 52,
+      "name": "الْوَكِيلُ",
+      "transliteration": "Al Wakeel",
+      "translation": "The Trustee",
+      "meaning": "The Trustee, The One who is relied upon for all affairs."
+    },
+    {
+      "number": 53,
+      "name": "الْقَوِيُّ",
+      "transliteration": "Al Qawiyy",
+      "translation": "The Possessor of all strength",
+      "meaning": "The One with the complete Power."
+    },
+    {
+      "number": 54,
+      "name": "الْمَتِينُ",
+      "transliteration": "Al Mateen",
+      "translation": "The Forceful",
+      "meaning": "The Firm, The One with steadfast power who never tires."
+    },
+    {
+      "number": 55,
+      "name": "الْوَلِيُّ",
+      "transliteration": "Al Waliyy",
+      "translation": "The Protector",
+      "meaning": "The Protecting Friend, The One who supports and manages the affairs of His servants."
+    },
+    {
+      "number": 56,
+      "name": "الْحَمِيدُ",
+      "transliteration": "Al Hameed",
+      "translation": "The Praiseworthy",
+      "meaning": "The praised One who deserves to be praised."
+    },
+    {
+      "number": 57,
+      "name": "الْمُحْصِي",
+      "transliteration": "Al Muhsi",
+      "translation": "The Reckoner",
+      "meaning": "The One who the count of things are known to him."
+    },
+    {
+      "number": 58,
+      "name": "الْمُبْدِئُ",
+      "transliteration": "Al Mubdi",
+      "translation": "The Originator",
+      "meaning": "The One who started the human being. That is, He created him."
+    },
+    {
+      "number": 59,
+      "name": "الْمُعِيدُ",
+      "transliteration": "Al Mu'eed",
+      "translation": "The Restorer",
+      "meaning": "The One who brings back the creatures after death."
+    },
+    {
+      "number": 60,
+      "name": "الْمُحْيِي",
+      "transliteration": "Al Muhiy",
+      "translation": "The Giver of Life",
+      "meaning": "The One who took out a living human from semen that does not have a soul."
+    },
+    {
+      "number": 61,
+      "name": "اَلْمُمِيتُ",
+      "transliteration": "Al Mumeet",
+      "translation": "The Bringer of Death",
+      "meaning": "The One who renders the living dead."
+    },
+    {
+      "number": 62,
+      "name": "الْحَيُّ",
+      "transliteration": "Al Haiyy",
+      "translation": "The Ever-Living",
+      "meaning": "The One attributed with a life that is neither born nor is it coming to an end."
+    },
+    {
+      "number": 63,
+      "name": "الْقَيُّومُ",
+      "transliteration": "Al Qayyoom",
+      "translation": "The Self-Sustaining",
+      "meaning": "The One who remains and does not end."
+    },
+    {
+      "number": 64,
+      "name": "الْوَاجِدُ",
+      "transliteration": "Al Waajid",
+      "translation": "The Finder",
+      "meaning": "The Rich who is never poor. Al-Wajd is Richness."
+    },
+    {
+      "number": 65,
+      "name": "الْمَاجِدُ",
+      "transliteration": "Al Maajid",
+      "translation": "The Most Glorious",
+      "meaning": "The One who is Majid."
+    },
+    {
+      "number": 66,
+      "name": "الْواحِدُ",
+      "transliteration": "Al Waahid",
+      "translation": "The Only One",
+      "meaning": "The One without a partner."
+    },
+    {
+      "number": 67,
+      "name": "اَلاَحَدُ",
+      "transliteration": "Al Ahad",
+      "translation": "The Unique",
+      "meaning": "The One who is unique in His essence and attributes."
+    },
+    {
+      "number": 68,
+      "name": "الصَّمَدُ",
+      "transliteration": "As Samad",
+      "translation": "The Eternal",
+      "meaning": "The Master who is relied upon in matters and reverted to in ones needs."
+    },
+    {
+      "number": 69,
+      "name": "الْقَادِرُ",
+      "transliteration": "Al Qaadir",
+      "translation": "The Capable",
+      "meaning": "The One attributed with Power."
+    },
+    {
+      "number": 70,
+      "name": "الْمُقْتَدِرُ",
+      "transliteration": "Al Muqtadir",
+      "translation": "The Creator of all power",
+      "meaning": "The One with the perfect Power that nothing is withheld from Him."
+    },
+    {
+      "number": 71,
+      "name": "الْمُقَدِّمُ",
+      "transliteration": "Al Muqaddim",
+      "translation": "The Expediter",
+      "meaning": "The One who puts things in their right place. He makes ahead what He wills."
+    },
+    {
+      "number": 72,
+      "name": "الْمُؤَخِّرُ",
+      "transliteration": "Al Mu'akhir",
+      "translation": "The Delayer",
+      "meaning": "The One who puts things in their right place. He makes behind what He wills."
+    },
+    {
+      "number": 73,
+      "name": "الأوَّلُ",
+      "transliteration": "Al Awwal",
+      "translation": "The First",
+      "meaning": "The One whose Existence is without a beginning."
+    },
+    {
+      "number": 74,
+      "name": "الآخِرُ",
+      "transliteration": "Al Aakhir",
+      "translation": "The Last",
+      "meaning": "The One whose Existence is without an end."
+    },
+    {
+      "number": 75,
+      "name": "الظَّاهِرُ",
+      "transliteration": "Az Zaahir",
+      "translation": "The Manifest",
+      "meaning": "The One that nothing is above Him and nothing is underneath Him, hence He exists without a place."
+    },
+    {
+      "number": 76,
+      "name": "الْبَاطِنُ",
+      "transliteration": "Al Baatin",
+      "translation": "The Hidden",
+      "meaning": "The One that nothing is above Him and nothing is underneath Him, hence He exists without a place."
+    },
+    {
+      "number": 77,
+      "name": "الْوَالِي",
+      "transliteration": "Al Waali",
+      "translation": "The Governor",
+      "meaning": "The One who owns things and manages them."
+    },
+    {
+      "number": 78,
+      "name": "الْمُتَعَالِي",
+      "transliteration": "Al Muta'ali",
+      "translation": "The Self Exalted",
+      "meaning": "The One who is clear from the attributes of the creation."
+    },
+    {
+      "number": 79,
+      "name": "الْبَرُّ",
+      "transliteration": "Al Barr",
+      "translation": "The Source of All Goodness",
+      "meaning": "The One who is kind to His creatures, who covered them with His sustenance and specified whoever He willed among them by His support, protection, and special mercy."
+    },
+    {
+      "number": 80,
+      "name": "التَّوَابُ",
+      "transliteration": "At Tawwaab",
+      "translation": "The Acceptor of Repentance",
+      "meaning": "The One who grants repentance to whoever He willed among His creatures and accepts his repentance."
+    },
+    {
+      "number": 81,
+      "name": "الْمُنْتَقِمُ",
+      "transliteration": "Al Muntaqim",
+      "translation": "The Avenger",
+      "meaning": "The One who victoriously prevails over His enemies and punishes them for their sins."
+    },
+    {
+      "number": 82,
+      "name": "العَفُوُّ",
+      "transliteration": "Al Afuww",
+      "translation": "The Pardoner",
+      "meaning": "The One with wide forgiveness."
+    },
+    {
+      "number": 83,
+      "name": "الرَّؤُوفُ",
+      "transliteration": "Ar Ra'oof",
+      "translation": "The Most Kind",
+      "meaning": "The One with extreme Mercy. The Mercy of Allah is His will to endow upon whoever He willed among His creatures."
+    },
+    {
+      "number": 84,
+      "name": "مَالِكُ الْمُلْكِ",
+      "transliteration": "Maalik Ul Mulk",
+      "translation": "Master of the Kingdom",
+      "meaning": "The One who controls the Dominion and gives dominion to whoever He willed."
+    },
+    {
+      "number": 85,
+      "name": "ذُوالْجَلاَلِ وَالإكْرَامِ",
+      "transliteration": "Dhu Al Jalaali Wa Al Ikraam",
+      "translation": "Lord of Majesty and Bounty",
+      "meaning": "The One who deserves to be Exalted and not denied."
+    },
+    {
+      "number": 86,
+      "name": "الْمُقْسِطُ",
+      "transliteration": "Al Muqsit",
+      "translation": "The Equitable",
+      "meaning": "The One who is Just in His judgment."
+    },
+    {
+      "number": 87,
+      "name": "الْجَامِعُ",
+      "transliteration": "Al Jaami'",
+      "translation": "The Gatherer",
+      "meaning": "The One who gathers the creatures on a day that there is no doubt about, that is the Day of Judgment."
+    },
+    {
+      "number": 88,
+      "name": "الْغَنِيُّ",
+      "transliteration": "Al Ghaniyy",
+      "translation": "The Self-Sufficient",
+      "meaning": "The One who does not need the creation."
+    },
+    {
+      "number": 89,
+      "name": "الْمُغْنِي",
+      "transliteration": "Al Mughi",
+      "translation": "The Enricher",
+      "meaning": "The One who satisfies the necessities of the creatures."
+    },
+    {
+      "number": 90,
+      "name": "اَلْمَانِعُ",
+      "transliteration": "Al Maani'",
+      "translation": "The Preventer of harm",
+      "meaning": "The Supporter who protects and gives victory to His pious believers."
+    },
+    {
+      "number": 91,
+      "name": "الضَّارَّ",
+      "transliteration": "Ad Daaarr",
+      "translation": "The Harmer",
+      "meaning": "The One who makes harm reach to whoever He willed and benefit to whoever He willed."
+    },
+    {
+      "number": 92,
+      "name": "النَّافِعُ",
+      "transliteration": "An Naafi'",
+      "translation": "The Benefactor",
+      "meaning": "The One who gives benefit to whoever He willed."
+    },
+    {
+      "number": 93,
+      "name": "النُّورُ",
+      "transliteration": "An Noor",
+      "translation": "The Light",
+      "meaning": "The One who guides."
+    },
+    {
+      "number": 94,
+      "name": "الْهَادِي",
+      "transliteration": "Al Haadi",
+      "translation": "The Guider",
+      "meaning": "The One who guides."
+    },
+    {
+      "number": 95,
+      "name": "الْبَدِيعُ",
+      "transliteration": "Al Badi'",
+      "translation": "The Incomparable Originator",
+      "meaning": "The One who created the creation and formed it without any preceding example."
+    },
+    {
+      "number": 96,
+      "name": "اَلْبَاقِي",
+      "transliteration": "Al Baaqi",
+      "translation": "The Everlasting One",
+      "meaning": "The One that the state of non-existence is impossible for Him."
+    },
+    {
+      "number": 97,
+      "name": "الْوَارِثُ",
+      "transliteration": "Al Waarith",
+      "translation": "The Inheritor",
+      "meaning": "The One whose Existence remains."
+    },
+    {
+      "number": 98,
+      "name": "الرَّشِيدُ",
+      "transliteration": "Ar Rasheed",
+      "translation": "The Most Righteous Guide",
+      "meaning": "The One who guides."
+    },
+    {
+      "number": 99,
+      "name": "الصَّبُورُ",
+      "transliteration": "As Saboor",
+      "translation": "The Patient One",
+      "meaning": "The One who does not quickly punish the sinners."
+    }
+  ],
+  "bn": [
+    {
+      "number": 1,
+      "name": "الرَّحْمَنُ",
+      "transliteration": "আর-রাহমান",
+      "translation": "পরম দয়ালু",
+      "meaning": "যিনি দুনিয়াতে মুমিন ও কাফির নির্বিশেষে সকলের প্রতি দয়াশীল।"
+    },
+    {
+      "number": 2,
+      "name": "الرَّحِيمُ",
+      "transliteration": "আর-রাহীম",
+      "translation": "অতি মেহেরবান",
+      "meaning": "যিনি আখিরাতে শুধুমাত্র মুমিনদের প্রতি বিশেষ দয়াবান।"
+    },
+    {
+      "number": 3,
+      "name": "الْمَلِكُ",
+      "transliteration": "আল-মালিক",
+      "translation": "মহারাজ / অধিপতি",
+      "meaning": "যিনি সমগ্র সৃষ্টির প্রকৃত মালিক ও শাসক।"
+    },
+    {
+      "number": 4,
+      "name": "الْقُدُّوسُ",
+      "transliteration": "আল-কুদ্দুস",
+      "translation": "মহা পবিত্র",
+      "meaning": "যিনি সকল প্রকার দোষ-ত্রুটি ও অপূর্ণতা থেকে সম্পূর্ণ পবিত্র।"
+    },
+    {
+      "number": 5,
+      "name": "السَّلاَمُ",
+      "transliteration": "আস-সালাম",
+      "translation": "শান্তিদাতা",
+      "meaning": "যিনি নিজে শান্তিময় এবং সৃষ্টির জন্য শান্তির উৎস।"
+    },
+    {
+      "number": 6,
+      "name": "الْمُؤْمِنُ",
+      "transliteration": "আল-মুমিন",
+      "translation": "নিরাপত্তাদাতা",
+      "meaning": "যিনি তাঁর বান্দাদের নিরাপত্তা ও ঈমান দান করেন।"
+    },
+    {
+      "number": 7,
+      "name": "الْمُهَيْمِنُ",
+      "transliteration": "আল-মুহাইমিন",
+      "translation": "রক্ষণাবেক্ষণকারী",
+      "meaning": "যিনি সকল সৃষ্টির রক্ষণাবেক্ষণ ও তদারকি করেন।"
+    },
+    {
+      "number": 8,
+      "name": "الْعَزِيزُ",
+      "transliteration": "আল-আযীয",
+      "translation": "পরাক্রমশালী",
+      "meaning": "যিনি সবার উপর বিজয়ী, যাকে কেউ পরাজিত করতে পারে না।"
+    },
+    {
+      "number": 9,
+      "name": "الْجَبَّارُ",
+      "transliteration": "আল-জাব্বার",
+      "translation": "মহাপ্রতাপশালী",
+      "meaning": "যিনি নিজের ইচ্ছা সকলের উপর প্রয়োগ করতে সক্ষম এবং ভগ্ন হৃদয়ের সান্ত্বনাদাতা।"
+    },
+    {
+      "number": 10,
+      "name": "الْمُتَكَبِّرُ",
+      "transliteration": "আল-মুতাকাব্বির",
+      "translation": "অহংকারের অধিকারী",
+      "meaning": "যিনি প্রকৃত বড়ত্বের অধিকারী এবং সকল সৃষ্টির চেয়ে মহান।"
+    },
+    {
+      "number": 11,
+      "name": "الْخَالِقُ",
+      "transliteration": "আল-খালিক",
+      "translation": "সৃষ্টিকর্তা",
+      "meaning": "যিনি কোন পূর্ব নমুনা ছাড়াই সবকিছু সৃষ্টি করেছেন।"
+    },
+    {
+      "number": 12,
+      "name": "الْبَارِئُ",
+      "transliteration": "আল-বারী",
+      "translation": "নির্ভুল স্রষ্টা",
+      "meaning": "যিনি সৃষ্টিজগতকে নিখুঁতভাবে ও সামঞ্জস্যপূর্ণভাবে তৈরি করেছেন।"
+    },
+    {
+      "number": 13,
+      "name": "الْمُصَوِّرُ",
+      "transliteration": "আল-মুসাউইর",
+      "translation": "রূপদানকারী",
+      "meaning": "যিনি প্রতিটি সৃষ্টিকে তার নিজস্ব আকৃতি ও রূপ দান করেছেন।"
+    },
+    {
+      "number": 14,
+      "name": "الْغَفَّارُ",
+      "transliteration": "আল-গাফফার",
+      "translation": "মহাক্ষমাশীল",
+      "meaning": "যিনি বান্দার গুনাহ বারবার ক্ষমা করেন ও গোপন রাখেন।"
+    },
+    {
+      "number": 15,
+      "name": "الْقَهَّارُ",
+      "transliteration": "আল-কাহহার",
+      "translation": "মহাপরাক্রান্ত",
+      "meaning": "যিনি সকল কিছুর উপর প্রবল ও বিজয়ী, যার হুকুমের বাইরে কেউ যেতে পারে না।"
+    },
+    {
+      "number": 16,
+      "name": "الْوَهَّابُ",
+      "transliteration": "আল-ওয়াহহাব",
+      "translation": "মহা দাতা",
+      "meaning": "যিনি কোন প্রতিদান ছাড়াই অঢেল নিয়ামত দান করেন।"
+    },
+    {
+      "number": 17,
+      "name": "الرَّزَّاقُ",
+      "transliteration": "আর-রাজ্জাক",
+      "translation": "রিজিকদাতা",
+      "meaning": "যিনি সকল সৃষ্টির রিজিকের ব্যবস্থা করেন।"
+    },
+    {
+      "number": 18,
+      "name": "الْفَتَّاحُ",
+      "transliteration": "আল-ফাত্তাহ",
+      "translation": "মহাবিজয়ী / উন্মোচনকারী",
+      "meaning": "যিনি রহমতের ভাণ্ডার খুলে দেন এবং সত্য ও মিথ্যার ফয়সালা করেন।"
+    },
+    {
+      "number": 19,
+      "name": "اَلْعَلِيْمُ",
+      "transliteration": "আল-আলীম",
+      "translation": "সর্বজ্ঞ",
+      "meaning": "যিনি প্রকাশ্য ও গোপন সবকিছু সম্পর্কে সম্যক অবগত।"
+    },
+    {
+      "number": 20,
+      "name": "الْقَابِضُ",
+      "transliteration": "আল-কাবিদ",
+      "translation": "সংকুচনকারী",
+      "meaning": "যিনি রিজিক সংকুচিত করেন এবং প্রাণ হরণ করেন।"
+    },
+    {
+      "number": 21,
+      "name": "الْبَاسِطُ",
+      "transliteration": "আল-বাসিত",
+      "translation": "সম্প্রসারণকারী",
+      "meaning": "যিনি রিজিক প্রশস্ত করেন এবং জীবন দান করেন।"
+    },
+    {
+      "number": 22,
+      "name": "الْخَافِضُ",
+      "transliteration": "আল-খাফিদ",
+      "translation": "অবনতকারী",
+      "meaning": "যিনি কাফির ও অহংকারীদের নিচে নামিয়ে দেন বা অপমানিত করেন।"
+    },
+    {
+      "number": 23,
+      "name": "الرَّافِعُ",
+      "transliteration": "আর-রাফি",
+      "translation": "উন্নীতকারী",
+      "meaning": "যিনি মুমিনদের মর্যাদা বৃদ্ধি করেন এবং উপরে উঠান।"
+    },
+    {
+      "number": 24,
+      "name": "الْمُعِزُّ",
+      "transliteration": "আল-মুইয",
+      "translation": "সম্মানদাতা",
+      "meaning": "যিনি যাকে ইচ্ছা সম্মান ও ইজ্জত দান করেন।"
+    },
+    {
+      "number": 25,
+      "name": "المُذِلُّ",
+      "transliteration": "আল-মুযিল",
+      "translation": "অপমানকারী",
+      "meaning": "যিনি যাকে ইচ্ছা লাঞ্ছিত ও অপদস্থ করেন।"
+    },
+    {
+      "number": 26,
+      "name": "السَّمِيعُ",
+      "transliteration": "আস-সামি",
+      "translation": "সর্বশ্রোতা",
+      "meaning": "যিনি সবকিছু শোনেন, এমনকি মনের গোপন কথাও।"
+    },
+    {
+      "number": 27,
+      "name": "الْبَصِيرُ",
+      "transliteration": "আল-বাসির",
+      "translation": "সর্বদ্রষ্টা",
+      "meaning": "যিনি সবকিছু দেখেন, কোন কিছুই তাঁর দৃষ্টির আড়ালে নয়।"
+    },
+    {
+      "number": 28,
+      "name": "الْحَكَمُ",
+      "transliteration": "আল-হাকাম",
+      "translation": "মহাবিচারক",
+      "meaning": "যিনি চূড়ান্ত ফয়সালাকারী এবং যার রায় অকাট্য।"
+    },
+    {
+      "number": 29,
+      "name": "الْعَدْلُ",
+      "transliteration": "আল-আদল",
+      "translation": "ন্যায়পরায়ণ",
+      "meaning": "যিনি পরম ন্যায়বিচারক এবং কারো প্রতি জুলুম করেন না।"
+    },
+    {
+      "number": 30,
+      "name": "اللَّطِيفُ",
+      "transliteration": "আল-লাতীফ",
+      "translation": "সূক্ষ্মদর্শী / মেহেরবান",
+      "meaning": "যিনি বান্দার প্রতি অত্যন্ত সদয় এবং অতি সূক্ষ্ম বিষয় সম্পর্কেও অবগত।"
+    },
+    {
+      "number": 31,
+      "name": "الْخَبِيرُ",
+      "transliteration": "আল-খাবীর",
+      "translation": "মহাজ্ঞানী",
+      "meaning": "যিনি সবকিছুর খবর রাখেন এবং কোন কিছুই তাঁর অজানা নয়।"
+    },
+    {
+      "number": 32,
+      "name": "الْحَلِيمُ",
+      "transliteration": "আল-হালিম",
+      "translation": "মহা ধৈর্যশীল",
+      "meaning": "যিনি বান্দার পাপে তাৎক্ষণিক শাস্তি দেন না, বরং সংশোধনের সুযোগ দেন।"
+    },
+    {
+      "number": 33,
+      "name": "الْعَظِيمُ",
+      "transliteration": "আল-আযীম",
+      "translation": "মহান / মর্যাদাবান",
+      "meaning": "যিনি সর্বোচ্চ মর্যাদার অধিকারী এবং মহানুভব।"
+    },
+    {
+      "number": 34,
+      "name": "الْغَفُورُ",
+      "transliteration": "আল-গফুর",
+      "translation": "পরম ক্ষমাশীল",
+      "meaning": "যিনি বান্দার তওবা কবুল করেন এবং গুনাহ মাফ করে দেন।"
+    },
+    {
+      "number": 35,
+      "name": "الشَّكُورُ",
+      "transliteration": "আশ-শাকুর",
+      "translation": "গুণগ্রাহী",
+      "meaning": "যিনি অল্প আমলে অধিক প্রতিদান দেন এবং কৃতজ্ঞতা পছন্দ করেন।"
+    },
+    {
+      "number": 36,
+      "name": "الْعَلِيُّ",
+      "transliteration": "আল-আলী",
+      "translation": "মহিমান্বিত / উচ্চ",
+      "meaning": "যিনি সকল সৃষ্টির উপরে এবং সর্বোচ্চ সম্মানের অধিকারী।"
+    },
+    {
+      "number": 37,
+      "name": "الْكَبِيرُ",
+      "transliteration": "আল-কাবীর",
+      "translation": "বিশাল / মহান",
+      "meaning": "যিনি সবার চেয়ে বড় এবং মহান।"
+    },
+    {
+      "number": 38,
+      "name": "الْحَفِيظُ",
+      "transliteration": "আল-হাফীজ",
+      "translation": "মহা রক্ষণাবেক্ষণকারী",
+      "meaning": "যিনি আসমান ও জমিনের সবকিছু হেফাজত করেন।"
+    },
+    {
+      "number": 39,
+      "name": "المُقيِت",
+      "transliteration": "আল-মুকীত",
+      "translation": "রিজিক ও শক্তি দাতা",
+      "meaning": "যিনি সকলের প্রয়োজন মেটান এবং শক্তি ও সামর্থ্য দান করেন।"
+    },
+    {
+      "number": 40,
+      "name": "الْحسِيبُ",
+      "transliteration": "আল-হাসীব",
+      "translation": "হিসাব গ্রহণকারী",
+      "meaning": "যিনি বান্দার আমলের হিসাব রাখেন এবং তাদের জন্য যথেষ্ট।"
+    },
+    {
+      "number": 41,
+      "name": "الْجَلِيلُ",
+      "transliteration": "আল-জালীল",
+      "translation": "প্রতাপশালী",
+      "meaning": "যিনি মহান গুণাবলীর অধিকারী এবং মহিমাম্বিত।"
+    },
+    {
+      "number": 42,
+      "name": "الْكَرِيمُ",
+      "transliteration": "আল-কারীম",
+      "translation": "মহা সম্মানিত / দাতা",
+      "meaning": "যিনি অত্যন্ত সম্মানিত এবং উদার দাতা।"
+    },
+    {
+      "number": 43,
+      "name": "الرَّقِيبُ",
+      "transliteration": "আর-রাকীব",
+      "translation": "তত্ত্বাবধায়ক",
+      "meaning": "যিনি সর্বদা সবকিছু পর্যবেক্ষণ করেন।"
+    },
+    {
+      "number": 44,
+      "name": "الْمُجِيبُ",
+      "transliteration": "আল-মুজিব",
+      "translation": "কবুলকারী",
+      "meaning": "যিনি বান্দার দোয়া ও আহ্বান কবুল করেন।"
+    },
+    {
+      "number": 45,
+      "name": "الْوَاسِعُ",
+      "transliteration": "আল-ওয়াসি",
+      "translation": "সর্বব্যাপী",
+      "meaning": "যার জ্ঞান, রহমত ও কুদরত সবকিছুকে পরিবেষ্টন করে আছে।"
+    },
+    {
+      "number": 46,
+      "name": "الْحَكِيمُ",
+      "transliteration": "আল-হাকীম",
+      "translation": "প্রজ্ঞাময়",
+      "meaning": "যিনি মহাজ্ঞানী এবং যার প্রতিটি কাজ প্রজ্ঞাপূর্ণ।"
+    },
+    {
+      "number": 47,
+      "name": "الْوَدُودُ",
+      "transliteration": "আল-ওয়াদুদ",
+      "translation": "প্রেমময়",
+      "meaning": "যিনি তাঁর নেক বান্দাদের ভালোবাসেন এবং তাদের প্রিয়পাত্র।"
+    },
+    {
+      "number": 48,
+      "name": "الْمَجِيدُ",
+      "transliteration": "আল-মাজীদ",
+      "translation": "মহিমান্বিত",
+      "meaning": "যিনি অত্যন্ত মর্যাদাবান এবং শ্রেষ্ঠত্বের অধিকারী।"
+    },
+    {
+      "number": 49,
+      "name": "الْبَاعِثُ",
+      "transliteration": "আল-বাইছ",
+      "translation": "পুনরুত্থানকারী",
+      "meaning": "যিনি মৃত্যুর পর মানুষকে পুনরায় জীবিত করবেন।"
+    },
+    {
+      "number": 50,
+      "name": "الشَّهِيدُ",
+      "transliteration": "আশ-শহীদ",
+      "translation": "সর্ব সাক্ষী",
+      "meaning": "যিনি প্রতিটি ঘটনা ও অবস্থার প্রত্যক্ষদর্শী।"
+    },
+    {
+      "number": 51,
+      "name": "الْحَقُّ",
+      "transliteration": "আল-হাক্ক",
+      "translation": "সত্য",
+      "meaning": "যিনি চিরসত্য এবং যার অস্তিত্ব ধ্রুব।"
+    },
+    {
+      "number": 52,
+      "name": "الْوَكِيلُ",
+      "transliteration": "আল-ওয়াকীল",
+      "translation": "কর্মবিধায়ক / অভিভাবক",
+      "meaning": "যিনি সকল কাজের জিম্মাদার এবং উত্তম অভিভাবক।"
+    },
+    {
+      "number": 53,
+      "name": "الْقَوِيُّ",
+      "transliteration": "আল-কাবি",
+      "translation": "শক্তিশালী",
+      "meaning": "যিনি অসীম শক্তির অধিকারী।"
+    },
+    {
+      "number": 54,
+      "name": "الْمَتِينُ",
+      "transliteration": "আল-মাতীন",
+      "translation": "দৃঢ়",
+      "meaning": "যিনি অত্যন্ত সুদৃঢ় এবং যার শক্তিতে কোন দুর্বলতা নেই।"
+    },
+    {
+      "number": 55,
+      "name": "الْوَلِيُّ",
+      "transliteration": "আল-ওয়ালী",
+      "translation": "বন্ধু / অভিভাবক",
+      "meaning": "যিনি মুমিনদের বন্ধু, সাহায্যকারী এবং অভিভাবক।"
+    },
+    {
+      "number": 56,
+      "name": "الْحَمِيدُ",
+      "transliteration": "আল-হামীদ",
+      "translation": "প্রশংসিত",
+      "meaning": "যিনি সকল প্রশংসা ও স্তুতির একমাত্র যোগ্য।"
+    },
+    {
+      "number": 57,
+      "name": "الْمُحْصِي",
+      "transliteration": "আল-মুহসী",
+      "translation": "গণনাকারী",
+      "meaning": "যিনি প্রতিটি জিনিসের সংখ্যা ও পরিমাণ সম্পর্কে অবগত।"
+    },
+    {
+      "number": 58,
+      "name": "الْمُبْدِئُ",
+      "transliteration": "আল-মুবদি",
+      "translation": "আদি স্রষ্টা",
+      "meaning": "যিনি প্রথমবার সৃষ্টি করেছেন।"
+    },
+    {
+      "number": 59,
+      "name": "الْمُعِيدُ",
+      "transliteration": "আল-মুঈদ",
+      "translation": "পুনঃসৃষ্টিকারী",
+      "meaning": "যিনি সৃষ্টির বিনাশের পর পুনরায় সৃষ্টি করবেন।"
+    },
+    {
+      "number": 60,
+      "name": "الْمُحْيِي",
+      "transliteration": "আল-মুহী",
+      "translation": "জীবনদাতা",
+      "meaning": "যিনি মৃতকে জীবিত করেন এবং প্রাণ দান করেন।"
+    },
+    {
+      "number": 61,
+      "name": "اَلْمُمِيتُ",
+      "transliteration": "আল-মুমীত",
+      "translation": "মৃত্যুদাতা",
+      "meaning": "যিনি প্রাণ হরণ করেন এবং মৃত্যু দান করেন।"
+    },
+    {
+      "number": 62,
+      "name": "الْحَيُّ",
+      "transliteration": "আল-হাইয়্য",
+      "translation": "চিরঞ্জীব",
+      "meaning": "যিনি সর্বদা জীবিত এবং যার কোন মৃত্যু নেই।"
+    },
+    {
+      "number": 63,
+      "name": "الْقَيُّومُ",
+      "transliteration": "আল-কাইয়ুম",
+      "translation": "চিরস্থায়ী / ধারক",
+      "meaning": "যিনি নিজে বিদ্যমান থেকে অন্য সবকিছুকে ধারণ করে আছেন।"
+    },
+    {
+      "number": 64,
+      "name": "الْوَاجِدُ",
+      "transliteration": "আল-ওয়াজিদ",
+      "translation": "প্রাপ্তকারী",
+      "meaning": "যিনি সবকিছু পান এবং কোন কিছুই তাঁর নাগালের বাইরে নয়।"
+    },
+    {
+      "number": 65,
+      "name": "الْمَاجِدُ",
+      "transliteration": "আল-মাজিদ",
+      "translation": "গৌরবান্বিত",
+      "meaning": "যিনি মহত্ত্ব ও গৌরবের অধিকারী।"
+    },
+    {
+      "number": 66,
+      "name": "الْواحِدُ",
+      "transliteration": "আল-ওয়াহিদ",
+      "translation": "একক",
+      "meaning": "যিনি সত্তা ও গুণাবলীতে একক ও অদ্বিতীয়।"
+    },
+    {
+      "number": 67,
+      "name": "اَلاَحَدُ",
+      "transliteration": "আল-আহাদ",
+      "translation": "এক",
+      "meaning": "যিনি এক এবং যার কোন শরিক নেই।"
+    },
+    {
+      "number": 68,
+      "name": "الصَّمَدُ",
+      "transliteration": "আস-সামাদ",
+      "translation": "অমুখাপেক্ষী",
+      "meaning": "যিনি কারো মুখাপেক্ষী নন, বরং সবাই তাঁর মুখাপেক্ষী।"
+    },
+    {
+      "number": 69,
+      "name": "الْقَادِرُ",
+      "transliteration": "আল-কাদির",
+      "translation": "সর্বশক্তিমান",
+      "meaning": "যিনি যা ইচ্ছা তাই করতে সক্ষম।"
+    },
+    {
+      "number": 70,
+      "name": "الْمُقْتَدِرُ",
+      "transliteration": "আল-মুকতাদির",
+      "translation": "প্রভাবশালী",
+      "meaning": "যিনি অসীম ক্ষমতার অধিকারী এবং সবকিছুর উপর প্রভাব বিস্তারকারী।"
+    },
+    {
+      "number": 71,
+      "name": "الْمُقَدِّمُ",
+      "transliteration": "আল-মুকাদ্দিম",
+      "translation": "অগ্রবর্তীকারী",
+      "meaning": "যিনি যাকে ইচ্ছা সামনে বাড়িয়ে দেন বা মর্যাদা বৃদ্ধি করেন।"
+    },
+    {
+      "number": 72,
+      "name": "الْمُؤَخِّرُ",
+      "transliteration": "আল-মুয়াক্কির",
+      "translation": "পশ্চাদবর্তীকারী",
+      "meaning": "যিনি যাকে ইচ্ছা পিছনে ফেলে রাখেন বা শাস্তি বিলম্বিত করেন।"
+    },
+    {
+      "number": 73,
+      "name": "الأوَّلُ",
+      "transliteration": "আল-আউয়াল",
+      "translation": "অনাদি / প্রথম",
+      "meaning": "যার কোন শুরু নেই, তিনি সবকিছুর আগে।"
+    },
+    {
+      "number": 74,
+      "name": "الآخِرُ",
+      "transliteration": "আল-আখির",
+      "translation": "অনন্ত / শেষ",
+      "meaning": "যার কোন শেষ নেই, তিনি সবকিছুর পরেও থাকবেন।"
+    },
+    {
+      "number": 75,
+      "name": "الظَّاهِرُ",
+      "transliteration": "আজ-জাহির",
+      "translation": "প্রকাশ্য",
+      "meaning": "যিনি তাঁর নিদর্শনাবলীর মাধ্যমে প্রকাশিত।"
+    },
+    {
+      "number": 76,
+      "name": "الْبَاطِنُ",
+      "transliteration": "আল-বাতিন",
+      "translation": "গোপন",
+      "meaning": "যিনি দৃষ্টির আড়ালে এবং গোপন বিষয় সম্পর্কে অবগত।"
+    },
+    {
+      "number": 77,
+      "name": "الْوَالِي",
+      "transliteration": "আল-ওয়ালী",
+      "translation": "অভিভাবক / শাসক",
+      "meaning": "যিনি মহাবিশ্বের শাসনকর্তা এবং কার্যনির্বাহক।"
+    },
+    {
+      "number": 78,
+      "name": "الْمُتَعَالِي",
+      "transliteration": "আল-মুতাআলী",
+      "translation": "সুমহান",
+      "meaning": "যিনি সৃষ্টির গুণাবলী থেকে অনেক ঊর্ধ্বে এবং পবিত্র।"
+    },
+    {
+      "number": 79,
+      "name": "الْبَرُّ",
+      "transliteration": "আল-বার্",
+      "translation": "কল্যাণময় / সদাচারী",
+      "meaning": "যিনি সৃষ্টির প্রতি অত্যন্ত দয়ালু এবং কল্যাণকারী।"
+    },
+    {
+      "number": 80,
+      "name": "التَّوَابُ",
+      "transliteration": "আত-তাওয়াব",
+      "translation": "তওবা কবুলকারী",
+      "meaning": "যিনি বান্দার তওবা বারবার কবুল করেন।"
+    },
+    {
+      "number": 81,
+      "name": "الْمُنْتَقِمُ",
+      "transliteration": "আল-মুনতাকিম",
+      "translation": "প্রতিশোধ গ্রহণকারী",
+      "meaning": "যিনি অপরাধীদের উপযুক্ত শাস্তি প্রদান করেন।"
+    },
+    {
+      "number": 82,
+      "name": "العَفُوُّ",
+      "transliteration": "আল-আফুব",
+      "translation": "ক্ষমাশীল",
+      "meaning": "যিনি পাপ মোচন করেন এবং শাস্তি মওকুফ করেন।"
+    },
+    {
+      "number": 83,
+      "name": "الرَّؤُوفُ",
+      "transliteration": "আর-রাউফ",
+      "translation": "স্নেহশীল",
+      "meaning": "যিনি অত্যন্ত দয়ার্দ্র এবং স্নেহপরায়ণ।"
+    },
+    {
+      "number": 84,
+      "name": "مَالِكُ الْمُلْكِ",
+      "transliteration": "মালিকুল মুলক",
+      "translation": "সার্বভৌম ক্ষমতার অধিকারী",
+      "meaning": "যিনি সমগ্র জগতের একচ্ছত্র অধিপতি।"
+    },
+    {
+      "number": 85,
+      "name": "ذُوالْجَلاَلِ وَالإكْرَامِ",
+      "transliteration": "জুল-জালালি ওয়াল-ইকরাম",
+      "translation": "মহিমাম্বিত ও মহানুভব",
+      "meaning": "যিনি মহিমা, প্রতাপ এবং সম্মানের অধিকারী।"
+    },
+    {
+      "number": 86,
+      "name": "الْمُقْسِطُ",
+      "transliteration": "আল-মুকসিত",
+      "translation": "ন্যায়পরায়ণ",
+      "meaning": "যিনি ইনসাফ কায়েম করেন এবং হকদারের হক আদায় করেন।"
+    },
+    {
+      "number": 87,
+      "name": "الْجَامِعُ",
+      "transliteration": "আল-জামি",
+      "translation": "একত্রকারী",
+      "meaning": "যিনি কিয়ামতের দিন সকলকে একত্রিত করবেন।"
+    },
+    {
+      "number": 88,
+      "name": "الْغَنِيُّ",
+      "transliteration": "আল-গনী",
+      "translation": "ধনী / অমুখাপেক্ষী",
+      "meaning": "যিনি স্বয়ংসম্পূর্ণ এবং কারো মুখাপেক্ষী নন।"
+    },
+    {
+      "number": 89,
+      "name": "الْمُغْنِي",
+      "transliteration": "আল-মুগনী",
+      "translation": "সমৃদ্ধকারী",
+      "meaning": "যিনি যাকে ইচ্ছা অভাবমুক্ত ও ধনী করেন।"
+    },
+    {
+      "number": 90,
+      "name": "اَلْمَانِعُ",
+      "transliteration": "আল-মানি",
+      "translation": "প্রতিরোধকারী",
+      "meaning": "যিনি অকল্যাণ ও ক্ষতি থেকে রক্ষা করেন।"
+    },
+    {
+      "number": 91,
+      "name": "الضَّارَّ",
+      "transliteration": "আদ-দার",
+      "translation": "ক্ষতিকারী",
+      "meaning": "যিনি তাঁর হিকমত অনুযায়ী যাকে ইচ্ছা ক্ষতি বা পরীক্ষার সম্মুখীন করেন।"
+    },
+    {
+      "number": 92,
+      "name": "النَّافِعُ",
+      "transliteration": "আন-নাফি",
+      "translation": "উপকারী",
+      "meaning": "যিনি যাকে ইচ্ছা কল্যাণ ও উপকার দান করেন।"
+    },
+    {
+      "number": 93,
+      "name": "النُّورُ",
+      "transliteration": "আন-নূর",
+      "translation": "জ্যোতি",
+      "meaning": "যিনি আসমান ও জমিনের আলো এবং হেদায়েতের আলো দানকারী।"
+    },
+    {
+      "number": 94,
+      "name": "الْهَادِي",
+      "transliteration": "আল-হাদী",
+      "translation": "পথপ্রদর্শক",
+      "meaning": "যিনি সত্য পথের দিশা দেন এবং হেদায়েত দান করেন।"
+    },
+    {
+      "number": 95,
+      "name": "الْبَدِيعُ",
+      "transliteration": "আল-বাদী",
+      "translation": "অভিনব স্রষ্টা",
+      "meaning": "যিনি অতুলনীয়ভাবে এবং নতুনরূপে সৃষ্টি করেন।"
+    },
+    {
+      "number": 96,
+      "name": "اَلْبَاقِي",
+      "transliteration": "আল-বাকী",
+      "translation": "অবিনশ্বর",
+      "meaning": "যিনি চিরস্থায়ী এবং যার কোন ধ্বংস নেই।"
+    },
+    {
+      "number": 97,
+      "name": "الْوَارِثُ",
+      "transliteration": "আল-ওয়ারিস",
+      "translation": "উত্তরাধিকারী",
+      "meaning": "সবকিছু ধ্বংস হওয়ার পর যিনি অবশিষ্ট থাকবেন এবং সবকিছুর মালিক হবেন।"
+    },
+    {
+      "number": 98,
+      "name": "الرَّشِيدُ",
+      "transliteration": "আর-রাশীদ",
+      "translation": "সৎপথ প্রদর্শনকারী",
+      "meaning": "যিনি সঠিক পথে পরিচালনা করেন এবং যার প্রতিটি কাজ সঠিক।"
+    },
+    {
+      "number": 99,
+      "name": "الصَّبُورُ",
+      "transliteration": "আস-সাবুর",
+      "translation": "ধৈর্যশীল",
+      "meaning": "যিনি অসীম ধৈর্যের অধিকারী এবং পাপীদের শাস্তি দিতে তাড়াহুড়া করেন না।"
+    }
+  ]
+}

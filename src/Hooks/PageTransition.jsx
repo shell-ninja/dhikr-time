@@ -1,24 +1,28 @@
-import { useEffect, useState } from "react";
+import { useRef } from "react";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 
 const PageTransition = ({ children }) => {
-  const [fadeIn, setFadeIn] = useState(false);
+  const ref = useRef(null);
 
-  useEffect(() => {
-    // Small delay to trigger CSS transition correctly on mount
-    const timer = setTimeout(() => setFadeIn(true), 50);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <div
-      style={{
-        opacity: fadeIn ? 1 : 0,
-        transition: "opacity 0.4s ease-in-out",
-      }}
-    >
-      {children}
-    </div>
+  useGSAP(
+    () => {
+      gsap.fromTo(
+        ref.current,
+        { opacity: 0, y: 12 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.45,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+    },
+    { scope: ref }
   );
+
+  return <div ref={ref}>{children}</div>;
 };
 
 export default PageTransition;

@@ -5,17 +5,6 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   plugins: [react(), tailwindcss()],
 
-  // ── Dev proxy (not used in production build) ──────────────
-  server: {
-    proxy: {
-      "/prayer": {
-        target: "https://islamicapi.com",
-        changeOrigin: true,
-        secure: false,
-      },
-    },
-  },
-
   // ── Production build optimizations ────────────────────────
   build: {
     // Use esbuild for fast minification (default), but explicitly set for clarity

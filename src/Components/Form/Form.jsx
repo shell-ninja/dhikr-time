@@ -1,12 +1,14 @@
 import { useState, useRef, useEffect } from "react";
 import "./Form.css";
 import { Link } from "react-router-dom";
+import { FiNavigation, FiSearch, FiChevronDown, FiArrowUpRight } from "react-icons/fi";
 import Times from "../Times/Times";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Loader from "../../Hooks/Loader";
 import { countries } from "../../Hooks/CountriesArray";
+import { methodsList } from "../../Data/methods";
 import useAlert from "../../Hooks/useAllert";
 import useTheme from "../../Hooks/useTheme";
 import useLanguage from "../../Hooks/useLanguage";
@@ -14,66 +16,36 @@ import useLanguage from "../../Hooks/useLanguage";
 gsap.registerPlugin(ScrollTrigger);
 
 const schools = ["Hanafi", "Shafie"];
-const methods = [
-  "1",
-  "2",
-  "3",
-  "4",
-  "5",
-  "7",
-  "8",
-  "9",
-  "10",
-  "11",
-  "12",
-  "13",
-  "14",
-  "15",
-  "16",
-  "17",
-  "18",
-  "19",
-  "20",
-  "21",
-  "22",
-  "23",
-].map(Number);
-
 const STORAGE_KEY = "prayerTimesFormData";
 
 const Form = () => {
-  // ── Language ──────────────────────────────────────────────
   const language = useLanguage();
-
-
   const theme = useTheme();
   const isDark = theme === "dark";
 
-  // ── Convenience class shorthands (avoids repeating ternaries) ──
-  const textMain = isDark ? "text-text-dark" : "text-text-light";
-  const borderMain = isDark ? "border-text-dark" : "border-text-light";
-  const bgDropdown = isDark ? "bg-text-dark" : "bg-text-light";
-  const textInside = isDark ? "text-bg-dark" : "text-bg-light";
-  const hoverItem = isDark
-    ? "hover:bg-bg-dark hover:text-text-dark"
-    : "hover:bg-bg-light hover:text-text-light";
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const borderCol = isDark
+    ? "border-[var(--color-text-dark)]/18"
+    : "border-[var(--color-text-light)]/18";
+  const surface = isDark ? "surface-dark" : "surface-light";
+  const dropdownSurface = isDark
+    ? "bg-[var(--color-bg-dark)] border border-[var(--color-text-dark)]/22 text-[var(--color-text-dark)]"
+    : "bg-[var(--color-bg-light)] border border-[var(--color-text-light)]/22 text-[var(--color-text-light)]";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
 
-  // ── Form state ────────────────────────────────────────────
   const [selectedSchool, setSelectedSchool] = useState(
-    () => localStorage.getItem("prayerSchool") || schools[0],
+    () => localStorage.getItem("prayerSchool") || schools[0]
   );
-  const [schoolOpen, setSchoolOpen] = useState(false);
-
   const [selectedMethod, setSelectedMethod] = useState(
-    () => Number(localStorage.getItem("prayerMethod")) || methods[0],
+    () => Number(localStorage.getItem("prayerMethod")) || methodsList[0].id
   );
   const [methodOpen, setMethodOpen] = useState(false);
 
-  const [city, setCity] = useState(
-    () => localStorage.getItem("prayerCity") || "",
-  );
+  const [city, setCity] = useState(() => localStorage.getItem("prayerCity") || "");
   const [country, setCountry] = useState(
-    () => localStorage.getItem("prayerCountry") || "",
+    () => localStorage.getItem("prayerCountry") || ""
   );
 
   const [countrySuggestions, setCountrySuggestions] = useState([]);
@@ -81,36 +53,25 @@ const Form = () => {
   const [selectedCountryIndex, setSelectedCountryIndex] = useState(-1);
 
   const [formData, setFormData] = useState(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isLocating, setIsLocating] = useState(false);
 
   const { showAlert } = useAlert();
 
-  const shouldScroll = useRef(false);
+  const shouldScrollMobile = useRef(false);
+  const sectionRef = useRef(null);
+  const resultsRef = useRef(null);
+  const countryBoxRef = useRef(null);
+  const countryListRef = useRef(null);
+  const methodBoxRef = useRef(null);
 
-  // ── Refs — mobile ─────────────────────────────────────────
-  const titleRef = useRef(null);
-  const dividerRef = useRef(null);
-  const cityInputMobileRef = useRef(null);
-  const countryInputMobileRef = useRef(null);
-  const schoolDropdownMobileRef = useRef(null);
-  const methodDropdownMobileRef = useRef(null);
-  const submitBtnMobileRef = useRef(null);
-
-  // ── Refs — desktop ────────────────────────────────────────
-  const cityInputDesktopRef = useRef(null);
-  const countryInputDesktopRef = useRef(null);
-  const schoolDropdownDesktopRef = useRef(null);
-  const methodDropdownDesktopRef = useRef(null);
-  const submitBtnDesktopRef = useRef(null);
-
-  // ── Refs — autocomplete ───────────────────────────────────
-  const countrySuggestionsRefMobile = useRef(null);
-  const countrySuggestionsRefDesktop = useRef(null);
-
-  // ── Persist field values ──────────────────────────────────
   useEffect(() => {
     localStorage.setItem("prayerCity", city);
   }, [city]);
@@ -121,10 +82,9 @@ const Form = () => {
     localStorage.setItem("prayerSchool", selectedSchool);
   }, [selectedSchool]);
   useEffect(() => {
-    localStorage.setItem("prayerMethod", selectedMethod);
+    localStorage.setItem("prayerMethod", String(selectedMethod));
   }, [selectedMethod]);
 
-  // ── Country autocomplete filter ───────────────────────────
   useEffect(() => {
     if (country.trim() === "") {
       setCountrySuggestions([]);
@@ -132,75 +92,60 @@ const Form = () => {
       return;
     }
     const filtered = countries.filter((c) =>
-      c.toLowerCase().includes(country.toLowerCase()),
+      c.toLowerCase().includes(country.toLowerCase())
     );
     setCountrySuggestions(filtered);
-    setShowCountrySuggestions(true);
     setSelectedCountryIndex(-1);
   }, [country]);
 
-  // ── Close suggestions on outside click ───────────────────
   useEffect(() => {
     const handleClickOutside = (e) => {
-      if (
-        countrySuggestionsRefMobile.current &&
-        !countrySuggestionsRefMobile.current.contains(e.target) &&
-        !countryInputMobileRef.current?.contains(e.target) &&
-        countrySuggestionsRefDesktop.current &&
-        !countrySuggestionsRefDesktop.current.contains(e.target) &&
-        !countryInputDesktopRef.current?.contains(e.target)
-      ) {
+      if (countryBoxRef.current && !countryBoxRef.current.contains(e.target)) {
         setShowCountrySuggestions(false);
+      }
+      if (methodBoxRef.current && !methodBoxRef.current.contains(e.target)) {
+        setMethodOpen(false);
       }
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  // ── Scroll after fresh submit ─────────────────────────────
   useEffect(() => {
-    if (formData && shouldScroll.current) {
-      const timesSection = document.querySelector(".px-10");
-      if (timesSection) {
-        setTimeout(() => {
-          timesSection.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 100);
-      }
-      shouldScroll.current = false;
+    if (formData && shouldScrollMobile.current && window.innerWidth < 1024) {
+      setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 100);
+      shouldScrollMobile.current = false;
     }
   }, [formData]);
 
-  // ── GSAP animations ───────────────────────────────────────
-  useGSAP(() => {
-    gsap.from(titleRef.current, {
-      y: -50,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: titleRef.current,
-        start: "top 85%",
-        toggleActions: "play none none reverse",
-      },
-    });
-    gsap.from(dividerRef.current, {
-      scaleX: 0,
-      opacity: 0,
-      duration: 0.8,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: dividerRef.current,
-        start: "top 85%",
-        toggleActions: "play none none reverse",
-      },
-    });
+  useGSAP(
+    () => {
+      if (!sectionRef.current) return;
+      gsap.fromTo(
+        sectionRef.current.querySelectorAll(".workspace-reveal"),
+        { y: 24, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.7,
+          stagger: 0.12,
+          ease: "power3.out",
+          clearProps: "transform",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 82%",
+            once: true,
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
 
-
-  }, []);
-
-  // ── Handlers ──────────────────────────────────────────────
-  const handleCountrySelect = (selectedCountry) => {
-    setCountry(selectedCountry);
+  const handleCountrySelect = (selected) => {
+    setCountry(selected);
     setShowCountrySuggestions(false);
     setCountrySuggestions([]);
   };
@@ -210,7 +155,7 @@ const Form = () => {
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setSelectedCountryIndex((prev) =>
-        prev < countrySuggestions.length - 1 ? prev + 1 : prev,
+        prev < countrySuggestions.length - 1 ? prev + 1 : prev
       );
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
@@ -224,59 +169,133 @@ const Form = () => {
   };
 
   useEffect(() => {
-    if (selectedCountryIndex >= 0) {
-      const activeItem =
-        countrySuggestionsRefMobile.current?.children[selectedCountryIndex] ||
-        countrySuggestionsRefDesktop.current?.children[selectedCountryIndex];
-      activeItem?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    if (selectedCountryIndex >= 0 && countryListRef.current) {
+      countryListRef.current.children[selectedCountryIndex]?.scrollIntoView({
+        block: "nearest",
+        behavior: "smooth",
+      });
     }
   }, [selectedCountryIndex]);
+
+  const handleDetectLocation = () => {
+    if (!navigator.geolocation) {
+      showAlert(
+        language === "bn"
+          ? "আপনার ব্রাউজারে লোকেশন সাপোর্ট নেই।"
+          : "Geolocation is not supported by your browser."
+      );
+      return;
+    }
+
+    setIsLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      async (position) => {
+        const { latitude, longitude } = position.coords;
+        try {
+          const res = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&addressdetails=1`,
+            { headers: { "User-Agent": "dhikr-time-app" } }
+          );
+          const data = await res.json();
+          const addr = data?.address || {};
+          const detectedCity =
+            addr.city ||
+            addr.town ||
+            addr.village ||
+            addr.state_district ||
+            addr.state ||
+            "Current Location";
+          const detectedCountry = addr.country || "";
+
+          setCity(detectedCity);
+          setCountry(detectedCountry);
+          setShowCountrySuggestions(false);
+
+          const schoolNum = selectedSchool === "Hanafi" ? 1 : 0;
+          const newFormData = {
+            City: detectedCity,
+            Country: detectedCountry,
+            School: selectedSchool,
+            Number: schoolNum,
+            Method: selectedMethod,
+            Latitude: latitude,
+            Longitude: longitude,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(newFormData));
+          shouldScrollMobile.current = true;
+          setFormData(newFormData);
+        } catch (err) {
+          console.error("Reverse geocoding error:", err);
+          showAlert(
+            language === "bn"
+              ? "লোকেশন শনাক্ত করতে সমস্যা হয়েছে।"
+              : "Could not resolve your location name. Please enter manually."
+          );
+        } finally {
+          setIsLocating(false);
+        }
+      },
+      (err) => {
+        console.error("Geolocation error:", err);
+        setIsLocating(false);
+        showAlert(
+          language === "bn"
+            ? "লোকেশন অ্যাক্সেস অনুমতি দেওয়া হয়নি।"
+            : "Location access was denied. Please enter city and country manually."
+        );
+      },
+      { enableHighAccuracy: false, timeout: 10000 }
+    );
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!city.trim() || !country.trim()) {
-      showAlert("Please enter both city and country");
+      showAlert(
+        language === "bn"
+          ? "অনুগ্রহ করে শহর ও দেশের নাম লিখুন।"
+          : "Please enter both city and country."
+      );
       return;
     }
-    const schoolNum = selectedSchool === "Hanafi" ? 1 : 2;
-    const URL = "https://nominatim.openstreetmap.org/search";
-    const QUERY = `?q=${encodeURIComponent(city + ", " + country)}&format=json&limit=5&addressdetails=1`;
+
+    const schoolNum = selectedSchool === "Hanafi" ? 1 : 0;
+    const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
+      `${city}, ${country}`
+    )}&format=json&limit=5&addressdetails=1`;
+
     setIsLoading(true);
     try {
-      const res = await fetch(URL + QUERY, {
-        headers: { "User-Agent": "prayer-times-app" },
+      const res = await fetch(url, {
+        headers: { "User-Agent": "dhikr-time-app" },
       });
       const data = await res.json();
       if (!data.length) {
         showAlert(
-          language === "en"
-            ? "Location not found. Please check your city and country names."
-            : "লোকেশনটি পাওয়া যায়নি। দয়া করে শহর ও দেশের নাম সঠিক ভাবে লিখুন",
+          language === "bn"
+            ? "লোকেশনটি পাওয়া যায়নি। দয়া করে শহর ও দেশের নাম সঠিকভাবে লিখুন।"
+            : "Location not found. Please check your city and country names."
         );
         setIsLoading(false);
         return;
       }
+
       const countryLower = country.toLowerCase().trim();
-      const matchingResult = data.find((result) => {
-        const address = result.address || {};
-        const resultCountry = (address.country || "").toLowerCase();
-        const displayName = (result.display_name || "").toLowerCase();
-        return (
-          resultCountry === countryLower ||
-          resultCountry.includes(countryLower) ||
-          displayName.endsWith(countryLower)
-        );
-      });
-      if (!matchingResult) {
-        showAlert(
-          `${city} was not found in ${country}. Please verify your entry.`,
-        );
-        setIsLoading(false);
-        return;
-      }
+      const matchingResult =
+        data.find((result) => {
+          const address = result.address || {};
+          const resultCountry = (address.country || "").toLowerCase();
+          const displayName = (result.display_name || "").toLowerCase();
+          return (
+            resultCountry === countryLower ||
+            resultCountry.includes(countryLower) ||
+            displayName.endsWith(countryLower)
+          );
+        }) || data[0];
+
       const newFormData = {
-        City: city,
-        Country: country,
+        City: city.trim(),
+        Country: country.trim(),
         School: selectedSchool,
         Number: schoolNum,
         Method: selectedMethod,
@@ -284,361 +303,307 @@ const Form = () => {
         Longitude: matchingResult.lon,
       };
       localStorage.setItem(STORAGE_KEY, JSON.stringify(newFormData));
-      shouldScroll.current = true;
+      shouldScrollMobile.current = true;
       setFormData(newFormData);
     } catch (err) {
       console.error("Geocoding error:", err);
-      showAlert("An error occurred. Please reload the site and try again");
+      showAlert(
+        language === "bn"
+          ? "একটি ত্রুটি ঘটেছে। আবার চেষ্টা করুন।"
+          : "An error occurred. Please try again."
+      );
     } finally {
       setIsLoading(false);
     }
   };
 
-  // ── Shared JSX fragments ──────────────────────────────────
-  const inputClass = (extraClasses = "") =>
-    `h-[68px] bg-transparent ${borderMain} border-2 rounded-[15px] pl-5 ${textMain} outline-none input-style-${theme} ${extraClasses}`;
+  const activeMethodObj =
+    methodsList.find((m) => m.id === selectedMethod) || methodsList[0];
 
-  const dropdownTriggerClass = `h-[68px] border-2 ${borderMain} rounded-[15px] pl-5 flex items-center justify-between cursor-pointer font-amiri font-bold ${textMain} bg-transparent`;
-
-  const dropdownPanelClass = `absolute top-[68px] left-0 w-full ${bgDropdown} rounded-[15px] overflow-hidden z-50 shadow-lg`;
-
-  const dropdownItemClass = (isActive = false) =>
-    `px-5 py-4 font-amiri font-bold ${textInside} ${hoverItem} cursor-pointer transition-all duration-200${isActive ? " bg-[#0d3b35]" : ""}`;
-
-  const suggestionItemClass = (isActive = false) =>
-    `px-5 py-3 font-amiri font-bold cursor-pointer transition-all duration-200 ${
-      isActive ? `bg-[#0d3b35] ${textInside}` : `${textInside} ${hoverItem}`
-    }`;
-
-  const labelClass = `text-xl font-amiri font-bold ${textMain} text-start w-full`;
+  const inputBaseClass = `w-full h-12 px-4 rounded-xl border ${borderCol} bg-transparent ${textMain} text-sm sm:text-base font-medium outline-none transition-colors duration-200 ${
+    isDark
+      ? "focus:border-[var(--color-text-dark)] placeholder:text-[var(--color-text-dark)]/40"
+      : "focus:border-[var(--color-text-light)] placeholder:text-[var(--color-text-light)]/40"
+  } ${language === "bn" ? "input-bn" : "input-en"}`;
 
   return (
-    <>
-      <div className="flex flex-col justify-center items-center mb-20 overflow-x-hidden">
-        {/* Title */}
-        <h1
-          ref={titleRef}
-          className={`text-5xl ${textMain} ${language === "en" ? "font-amiri" : "font-balooDa"} font-bold`}
-        >
-          {language === "en" ? "Prayer Times" : "সালাতের সময়"}
-        </h1>
-
-        {/* Divider */}
-        <div
-          ref={dividerRef}
-          className={`dua-line h-2 w-[75%] md:w-[40%] bg-gradient-to-r from-transparent ${isDark ? "via-text-dark" : "via-text-light"} to-transparent rounded-2xl mt-4 mb-12`}
-        />
-
-        {/* ══════════ MOBILE FORM ══════════ */}
-        <form
-          onSubmit={handleSubmit}
-          className={`flex flex-col justify-center items-center gap-3 bg-transparent ${borderMain} border-2 w-[85%] px-[50px] py-[50px] rounded-[20px] md:hidden relative mb-20 form-style-${theme}`}
-        >
-          {/* City */}
-          <input
-            ref={cityInputMobileRef}
-            className={inputClass(
-              `w-[274px] text-2xl md:text-3xl ${language === "en" ? "font-amiri input-en" : "font-balooDa input-bn"} font-bold`,
-            )}
-            type="text"
-            placeholder={language === "en" ? "City" : "শহর"}
-            value={city}
-            onChange={(e) => setCity(e.target.value)}
-            required
-          />
-
-          {/* Country + autocomplete — mobile */}
-          <div className="relative w-[274px] z-40">
-            <input
-              ref={countryInputMobileRef}
-              className={inputClass(
-                `w-[274px] text-2xl md:text-3xl ${language === "en" ? "font-amiri input-en" : "font-balooDa input-bn"} font-bold`,
-              )}
-              type="text"
-              placeholder={language === "en" ? "Country" : "দেশ"}
-              value={country}
-              onChange={(e) => setCountry(e.target.value)}
-              onKeyDown={handleCountryKeyDown}
-              onFocus={() => country && setShowCountrySuggestions(true)}
-              required
-            />
-            {showCountrySuggestions && countrySuggestions.length > 0 && (
-              <ul
-                ref={countrySuggestionsRefMobile}
-                className={`absolute top-[68px] left-0 w-full ${bgDropdown} rounded-[15px] max-h-[200px] overflow-y-auto dropdown-scroll z-50 shadow-lg`}
-              >
-                {countrySuggestions.map((c, index) => (
-                  <li
-                    key={c}
-                    onClick={() => handleCountrySelect(c)}
-                    className={`${suggestionItemClass(index === selectedCountryIndex)} text-2xl`}
-                  >
-                    {c}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {showCountrySuggestions &&
-              countrySuggestions.length === 0 &&
-              country.trim() !== "" && (
-                <div
-                  className={`absolute top-[68px] left-0 w-full ${bgDropdown} rounded-[15px] p-4 ${textInside} text-center text-xl font-amiri z-50 shadow-lg`}
-                >
-                  {language === "en" ? (
-                    "No countries found"
-                  ) : (
-                    <span className="font-balooDa">কোন দেশ পাওয়া যায়নি</span>
-                  )}
-                </div>
-              )}
+    <div ref={sectionRef} className={`max-w-7xl mx-auto px-5 sm:px-8 ${fontClass} ${textMain}`}>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        {/* Left Column: Location & Settings Form */}
+        <div className="lg:col-span-5 workspace-reveal">
+          <div className="mb-6">
+            <h2 className="text-3xl sm:text-4xl font-bold tracking-tight font-amiri">
+              {language === "en" ? "Prayer Times" : "সালাতের সময়"}
+            </h2>
+            <p className="text-sm opacity-75 mt-1.5 leading-relaxed">
+              {language === "en"
+                ? "Accurate daily timings tailored to your city, juristic school, and calculation method."
+                : "আপনার শহর, মাজহাব এবং গণনা পদ্ধতি অনুযায়ী প্রতিদিনের সঠিক সালাতের সময়।"}
+            </p>
           </div>
 
-          {/* School — mobile */}
-          <div ref={schoolDropdownMobileRef} className="w-[274px] z-30">
-            <label className={`mt-5 ${labelClass}`}>
-              {language === "en" ? (
-                "Select a School"
-              ) : (
-                <span className="font-balooDa font-normal">মাজহাব</span>
-              )}
-            </label>
-            <div className="relative w-[274px]">
-              <div
-                className={`${dropdownTriggerClass} text-2xl md:text-3xl`}
-                onClick={() => setSchoolOpen(!schoolOpen)}
+          <form
+            onSubmit={handleSubmit}
+            className={`relative z-30 rounded-2xl p-5 sm:p-6 ${surface} space-y-4`}
+          >
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-current/10">
+              <span className="text-xs font-semibold uppercase tracking-wider opacity-65">
+                {language === "bn" ? "অবস্থান" : "Location"}
+              </span>
+              <button
+                type="button"
+                onClick={handleDetectLocation}
+                disabled={isLocating}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-80 hover:opacity-100 underline underline-offset-4 cursor-pointer disabled:opacity-50"
               >
-                {selectedSchool}
-                <span className="mr-5">&#9662;</span>
-              </div>
-              {schoolOpen && (
-                <div className={dropdownPanelClass}>
-                  {schools.map((school) => (
-                    <div
-                      key={school}
-                      className={`${dropdownItemClass()} text-3xl`}
-                      onClick={() => {
-                        setSelectedSchool(school);
-                        setSchoolOpen(false);
-                      }}
-                    >
-                      {school}
-                    </div>
-                  ))}
-                </div>
-              )}
+                <FiNavigation className={`w-3.5 h-3.5 ${isLocating ? "animate-spin" : ""}`} />
+                <span>
+                  {isLocating
+                    ? language === "bn"
+                      ? "শনাক্ত হচ্ছে..."
+                      : "Detecting..."
+                    : language === "bn"
+                      ? "বর্তমান লোকেশন"
+                      : "Detect GPS"}
+                </span>
+              </button>
             </div>
-          </div>
 
-          {/* Method — mobile */}
-          <div ref={methodDropdownMobileRef} className="w-[274px] z-20">
-            <label className={`mt-5 ${labelClass} flex items-center justify-between`}>
-              <span>{language === "en" ? "Select a Method" : <span className="font-balooDa font-normal">গণনা পদ্ধতি</span>}</span>
-              <Link to="/methods" title={language === "en" ? "View all calculation methods" : "সব গণনা পদ্ধতি দেখুন"} className="text-sm font-normal underline opacity-80 hover:opacity-100 transition-opacity ml-2">
-                {language === "en" ? "See all" : "সব দেখুন"}
-              </Link>
-            </label>
-            <div className="relative w-[274px]">
-              <div
-                className={`${dropdownTriggerClass} text-2xl md:text-3xl`}
-                onClick={() => setMethodOpen(!methodOpen)}
-              >
-                {selectedMethod}
-                <span className="mr-5">&#9662;</span>
-              </div>
-              {methodOpen && (
-                <div
-                  className={`absolute top-[68px] left-0 w-full ${bgDropdown} max-h-[180px] overflow-y-auto dropdown-scroll rounded-[15px] z-50 shadow-lg`}
-                >
-                  {methods.map((method) => (
-                    <div
-                      key={method}
-                      className={`${dropdownItemClass()} text-2xl md:text-3xl`}
-                      onClick={() => {
-                        setSelectedMethod(method);
-                        setMethodOpen(false);
-                      }}
-                    >
-                      {method}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* Submit — mobile */}
-          <input
-            ref={submitBtnMobileRef}
-            className={`h-[68px] w-[274px] ${textInside} ${bgDropdown} border-2 rounded-[15px] text-3xl ${language === "en" ? "font-amiri" : "font-balooDa"} font-bold mt-6 cursor-pointer btn-submit`}
-            type="submit"
-            value={language === "en" ? "Find" : "খুঁজুন"}
-          />
-        </form>
-
-        {/* ══════════ DESKTOP FORM ══════════ */}
-        <form
-          onSubmit={handleSubmit}
-          className={`hidden md:flex flex-col justify-center items-center gap-3 bg-transparent ${borderMain} border-2 w-[800px] px-[50px] py-[50px] rounded-[20px] mb-20 form-style-${theme}`}
-        >
-          <div className="flex justify-center items-start gap-5">
             {/* City */}
-            <input
-              ref={cityInputDesktopRef}
-              className={inputClass(
-                `w-[350px] text-3xl font-amiri font-bold ${language === "en" ? "input-en" : "input-bn"}`,
-              )}
-              type="text"
-              placeholder={language === "en" ? "City" : "শহর"}
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
-              required
-            />
-
-            {/* Country + autocomplete — desktop */}
-            <div className="relative w-[350px] z-40">
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold opacity-75">
+                {language === "en" ? "City" : "শহর"}
+              </label>
               <input
-                ref={countryInputDesktopRef}
-                className={inputClass(
-                  `w-[350px] text-3xl font-amiri font-bold ${language === "en" ? "input-en" : "input-bn"}`,
-                )}
                 type="text"
-                placeholder={language === "en" ? "Country" : "দেশ"}
+                className={inputBaseClass}
+                placeholder={language === "en" ? "e.g. Dhaka, Kolkata, Karachi" : "যেমন: ঢাকা, কলকাতা, করাচি"}
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                required
+              />
+            </div>
+
+            {/* Country */}
+            <div ref={countryBoxRef} className="relative flex flex-col gap-1.5 z-40">
+              <label className="text-xs font-semibold opacity-75">
+                {language === "en" ? "Country" : "দেশ"}
+              </label>
+              <input
+                type="text"
+                className={inputBaseClass}
+                placeholder={language === "en" ? "e.g. Bangladesh, India, Pakistan" : "যেমন: বাংলাদেশ, ভারত, পাকিস্তান"}
                 value={country}
-                onChange={(e) => setCountry(e.target.value)}
+                onChange={(e) => {
+                  setCountry(e.target.value);
+                  setShowCountrySuggestions(true);
+                }}
                 onKeyDown={handleCountryKeyDown}
                 onFocus={() => country && setShowCountrySuggestions(true)}
                 required
               />
-              {showCountrySuggestions && countrySuggestions.length > 0 && (
-                <ul
-                  ref={countrySuggestionsRefDesktop}
-                  className={`absolute top-[68px] left-0 w-full ${bgDropdown} rounded-[15px] max-h-[200px] overflow-y-auto dropdown-scroll z-50 shadow-lg`}
-                >
-                  {countrySuggestions.map((c, index) => (
-                    <li
-                      key={c}
-                      onClick={() => handleCountrySelect(c)}
-                      className={`${suggestionItemClass(index === selectedCountryIndex)} text-3xl`}
-                    >
-                      {c}
-                    </li>
-                  ))}
-                </ul>
-              )}
-              {showCountrySuggestions &&
-                countrySuggestions.length === 0 &&
-                country.trim() !== "" && (
-                  <div
-                    className={`absolute top-[68px] left-0 w-full ${bgDropdown} rounded-[15px] p-4 ${textInside} text-center text-xl font-amiri z-50 shadow-lg`}
-                  >
-                    {language === "en" ? (
-                      "No countries found"
-                    ) : (
-                      <span className="font-balooDa">
-                        কোন দেশ পাওয়া যায়নি
-                      </span>
-                    )}
-                  </div>
-                )}
-            </div>
-          </div>
 
-          <div className="flex justify-center items-start gap-5 mt-5">
-            {/* School — desktop */}
-            <div
-              ref={schoolDropdownDesktopRef}
-              className="relative w-[350px] z-30"
-            >
-              <label className={`${labelClass} mb-2`}>
-                {language === "en" ? (
-                  "Select a School"
-                ) : (
-                  <span className="font-balooDa font-normal">মাজহাব</span>
-                )}
+              {showCountrySuggestions && country.trim() !== "" && (
+                <div
+                  className={`absolute top-full left-0 right-0 mt-1.5 rounded-xl overflow-hidden shadow-xl z-50 ${dropdownSurface}`}
+                >
+                  {countrySuggestions.length > 0 ? (
+                    <ul
+                      ref={countryListRef}
+                      className="max-h-48 overflow-y-auto dropdown-scroll py-1"
+                    >
+                      {countrySuggestions.map((c, index) => (
+                        <li
+                          key={c}
+                          onClick={() => handleCountrySelect(c)}
+                          className={`px-4 py-2 text-sm font-medium cursor-pointer transition-colors ${
+                            index === selectedCountryIndex
+                              ? isDark
+                                ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+                                : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]"
+                              : isDark
+                                ? "hover:bg-[var(--color-text-dark)]/10"
+                                : "hover:bg-[var(--color-text-light)]/10"
+                          }`}
+                        >
+                          {c}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="px-4 py-3 text-xs text-center opacity-70">
+                      {language === "en" ? "No matching country" : "কোন দেশ পাওয়া যায়নি"}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* School */}
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs font-semibold opacity-75">
+                {language === "en" ? "Juristic School (Asr)" : "মাজহাব (আসর)"}
               </label>
-              <div
-                className={`${dropdownTriggerClass} text-3xl`}
-                onClick={() => setSchoolOpen(!schoolOpen)}
-              >
-                {selectedSchool}
-                <span className="mr-5">&#9662;</span>
-              </div>
-              {schoolOpen && (
-                <div className={dropdownPanelClass}>
-                  {schools.map((school) => (
-                    <div
+              <div className={`grid grid-cols-2 p-1 rounded-xl border ${borderCol} h-11`}>
+                {schools.map((school) => {
+                  const active = selectedSchool === school;
+                  return (
+                    <button
                       key={school}
-                      className={`${dropdownItemClass()} text-3xl`}
-                      onClick={() => {
-                        setSelectedSchool(school);
-                        setSchoolOpen(false);
-                      }}
+                      type="button"
+                      onClick={() => setSelectedSchool(school)}
+                      className={`rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
+                        active
+                          ? isDark
+                            ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+                            : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]"
+                          : "opacity-70 hover:opacity-100"
+                      }`}
                     >
                       {school}
-                    </div>
-                  ))}
-                </div>
-              )}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Method — desktop */}
-            <div
-              ref={methodDropdownDesktopRef}
-              className="relative w-[350px] z-20"
-            >
-              <label className={`${labelClass} mb-2 flex items-end justify-between`}>
-                <span>{language === "en" ? "Select a Method" : <span className="font-balooDa font-normal">গণনা পদ্ধতি</span>}</span>
-                <Link to="/methods" title={language === "en" ? "View all calculation methods" : "সব গণনা পদ্ধতি দেখুন"} className="text-sm font-normal underline opacity-80 hover:opacity-100 transition-opacity ml-2 font-amiri">
-                  {language === "en" ? "See all" : "সব দেখুন"}
+            {/* Method */}
+            <div ref={methodBoxRef} className="relative flex flex-col gap-1.5 z-30">
+              <div className="flex items-center justify-between">
+                <label className="text-xs font-semibold opacity-75">
+                  {language === "en" ? "Calculation Method" : "গণনা পদ্ধতি"}
+                </label>
+                <Link
+                  to="/methods"
+                  className="inline-flex items-center gap-0.5 text-xs font-semibold opacity-70 hover:opacity-100 hover:underline"
+                >
+                  <span>{language === "en" ? "See all" : "সব দেখুন"}</span>
+                  <FiArrowUpRight className="w-3 h-3" />
                 </Link>
-              </label>
-              <div
-                className={`${dropdownTriggerClass} text-3xl`}
-                onClick={() => setMethodOpen(!methodOpen)}
-              >
-                {selectedMethod}
-                <span className="mr-5">&#9662;</span>
               </div>
+
+              <button
+                type="button"
+                onClick={() => setMethodOpen((prev) => !prev)}
+                className={`w-full h-12 px-4 rounded-xl border ${borderCol} bg-transparent flex items-center justify-between gap-2 text-left text-sm font-medium cursor-pointer transition-colors`}
+              >
+                <span className="truncate">
+                  <span className="font-bold mr-1.5">#{activeMethodObj.id}</span>
+                  {activeMethodObj.name}
+                </span>
+                <FiChevronDown
+                  className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                    methodOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
               {methodOpen && (
                 <div
-                  className={`absolute top-[68px] left-0 w-full max-h-[180px] overflow-y-auto dropdown-scroll ${bgDropdown} rounded-[15px] z-50 shadow-lg`}
+                  className={`absolute top-full left-0 right-0 mt-1.5 rounded-xl overflow-hidden shadow-xl z-50 ${dropdownSurface}`}
                 >
-                  {methods.map((method) => (
-                    <div
-                      key={method}
-                      className={`${dropdownItemClass()} text-3xl`}
-                      onClick={() => {
-                        setSelectedMethod(method);
-                        setMethodOpen(false);
-                      }}
-                    >
-                      {method}
-                    </div>
-                  ))}
+                  <div className="max-h-52 overflow-y-auto dropdown-scroll py-1">
+                    {methodsList.map((method) => {
+                      const active = method.id === selectedMethod;
+                      return (
+                        <button
+                          key={method.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedMethod(method.id);
+                            setMethodOpen(false);
+                          }}
+                          className={`w-full text-left px-4 py-2.5 text-xs sm:text-sm transition-colors cursor-pointer flex items-center justify-between gap-2 ${
+                            active
+                              ? isDark
+                                ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)] font-semibold"
+                                : "bg-[var(--color-text-light)] text-[var(--color-bg-light)] font-semibold"
+                              : isDark
+                                ? "hover:bg-[var(--color-text-dark)]/10"
+                                : "hover:bg-[var(--color-text-light)]/10"
+                          }`}
+                        >
+                          <span className="truncate">
+                            <span className="font-bold mr-1.5">#{method.id}</span>
+                            {method.name}
+                          </span>
+                          <span className="text-[11px] opacity-60 shrink-0 hidden sm:inline">
+                            {method.region}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               )}
             </div>
-          </div>
 
-          {/* Submit — desktop */}
-          <input
-            ref={submitBtnDesktopRef}
-            className={`h-[68px] w-full ${textInside} ${bgDropdown} border-2 rounded-[15px] text-4xl ${language === "en" ? "font-amiri" : "font-balooDa"} font-bold mt-6 cursor-pointer`}
-            type="submit"
-            value={language === "en" ? "Find" : "খুঁজুন"}
-          />
-        </form>
+            {/* Submit */}
+            <button
+              type="submit"
+              disabled={isLoading}
+              className={`w-full h-12 rounded-xl font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition-opacity cursor-pointer hover:opacity-90 disabled:opacity-60 ${
+                isDark
+                  ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+                  : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]"
+              }`}
+            >
+              <FiSearch className="w-4 h-4" />
+              <span>{language === "en" ? "Find Prayer Times" : "সালাতের সময় খুঁজুন"}</span>
+            </button>
+          </form>
+        </div>
 
-        {/* ══════════ RESULTS ══════════ */}
-        <div className="px-10">
+        {/* Right Column: Timetable Results */}
+        <div ref={resultsRef} className="lg:col-span-7 workspace-reveal scroll-mt-24">
           {isLoading ? (
             <Loader />
           ) : formData ? (
-            <Times formData={formData} />
-          ) : null}
+            <Times formData={formData} embedded />
+          ) : (
+            <div className={`rounded-2xl p-8 sm:p-12 ${surface} flex flex-col items-start justify-center min-h-[380px]`}>
+              <p className="text-xs font-semibold uppercase tracking-widest opacity-55 mb-3">
+                {language === "bn" ? "অপেক্ষমান" : "Awaiting Location"}
+              </p>
+              <h3 className="text-2xl sm:text-3xl font-bold font-amiri mb-3">
+                {language === "bn"
+                  ? "আপনার শহরের নাম দিন অথবা জিপিএস ব্যবহার করুন"
+                  : "Enter your city or detect your location"}
+              </h3>
+              <p className="text-sm opacity-75 max-w-md leading-relaxed mb-6">
+                {language === "bn"
+                  ? "ফজর থেকে ইশা এবং তাহাজ্জুদ পর্যন্ত প্রতিদিনের নামাজের সময়সূচী এবং পরবর্তী ওয়াক্তের কাউন্টডাউন এখানে প্রদর্শিত হবে।"
+                  : "Your complete daily schedule from Fajr to Tahajjud, Hijri date, and live countdown to the next prayer will appear here."}
+              </p>
+
+              <div className="flex flex-wrap gap-2">
+                {[
+                  { c: "Dhaka", co: "Bangladesh" },
+                  { c: "Kolkata", co: "India" },
+                  { c: "Lahore", co: "Pakistan" },
+                ].map((sample) => (
+                  <button
+                    key={sample.c}
+                    type="button"
+                    onClick={() => {
+                      setCity(sample.c);
+                      setCountry(sample.co);
+                    }}
+                    className={`px-3.5 py-1.5 rounded-lg border ${borderCol} text-xs font-semibold cursor-pointer transition-colors ${
+                      isDark
+                        ? "hover:bg-[var(--color-text-dark)]/10"
+                        : "hover:bg-[var(--color-text-light)]/10"
+                    }`}
+                  >
+                    {sample.c}, {sample.co}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
-    </>
+    </div>
   );
 };
 

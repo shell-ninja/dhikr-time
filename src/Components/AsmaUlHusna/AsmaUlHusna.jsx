@@ -1,74 +1,70 @@
-import { useState, useEffect, useRef } from "react";
-import useSWR from "swr";
+import { useState, useRef, useMemo } from "react";
+import { FiSearch, FiChevronLeft, FiChevronRight, FiX } from "react-icons/fi";
 import Card from "./Card";
-import Loader from "../../Hooks/Loader";
 import PageTransition from "../../Hooks/PageTransition";
-import ErrorGPT from "../../Hooks/ErrorGPT";
 import { usePageTitle } from "../../Hooks/pageName";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import useTheme from "../../Hooks/useTheme";
 import useLanguage from "../../Hooks/useLanguage";
+import asmaData from "../../Data/asmaUlHusna.json";
+import { formatLocaleNumber } from "../../Hooks/localeUtils";
 
-const fetcher = (url) => fetch(url).then((res) => res.json());
 const ITEMS_PER_PAGE = 9;
 
 const AsmaUlHusna = () => {
   usePageTitle("Asma Ul Husna", " | Dhikr Time");
 
-  // ── Language ──────────────────────────────────────────────
   const language = useLanguage();
-
   const theme = useTheme();
   const isDark = theme === "dark";
-  const textMain = isDark ? "text-text-dark" : "text-text-light";
-  const viaMain = isDark ? "via-text-dark" : "via-text-light";
-  const bgActive = isDark ? "bg-text-dark" : "bg-text-light";
-  const textActive = isDark ? "text-bg-dark" : "text-bg-light";
-  const bgInactive = isDark ? "bg-bg-dark" : "bg-bg-transparent";
-  const fontClass = language === "en" ? "font-amiri" : "font-balooDa";
+
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const borderCol = isDark
+    ? "border-[var(--color-text-dark)]/18"
+    : "border-[var(--color-text-light)]/18";
+  const bgActive = isDark
+    ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+    : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
 
   const [page, setPage] = useState(1);
+  const [query, setQuery] = useState("");
   const containerRef = useRef(null);
 
-  const API_KEY = import.meta.env.VITE_SECRET_API_KEY;
-  const url = `https://islamicapi.com/api/v1/asma-ul-husna/?language=${language}&api_key=${API_KEY}`;
-  const { data, error, isLoading } = useSWR(url, fetcher);
+  const namesList = useMemo(() => {
+    const raw = asmaData?.[language] || asmaData?.en || [];
+    const q = query.trim().toLowerCase();
+    if (!q) return raw;
+    return raw.filter(
+      (item) =>
+        String(item.number) === q ||
+        item.name?.includes(query.trim()) ||
+        item.transliteration?.toLowerCase().includes(q) ||
+        item.translation?.toLowerCase().includes(q) ||
+        item.meaning?.toLowerCase().includes(q)
+    );
+  }, [language, query]);
+
+  const totalPages = Math.max(1, Math.ceil(namesList.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedData = namesList.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
 
   useGSAP(
     () => {
-      gsap.from(".asma-title", {
-        y: -50,
-        opacity: 0,
-        duration: 0.8,
-        ease: "power3.out",
-      });
-      gsap.from(".asma-line", {
-        scaleX: 0,
-        opacity: 0,
-        duration: 0.8,
-        delay: 0.3,
-        ease: "power3.out",
-      });
-      gsap.from(".page-info", {
-        y: 20,
-        opacity: 0,
-        duration: 0.6,
-        delay: 0.5,
-        ease: "power3.out",
-      });
+      if (!containerRef.current) return;
+      gsap.fromTo(
+        ".asma-header",
+        { y: 16, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.55, ease: "power3.out", clearProps: "transform" }
+      );
     },
-    { scope: containerRef, dependencies: [language] },
-  );
-
-  if (isLoading) return <Loader />;
-  if (error) return <ErrorGPT />;
-
-  const entries = Object.entries(data?.data?.names || []);
-  const totalPages = Math.ceil(entries.length / ITEMS_PER_PAGE);
-  const paginatedData = entries.slice(
-    (page - 1) * ITEMS_PER_PAGE,
-    page * ITEMS_PER_PAGE,
+    { scope: containerRef, dependencies: [language] }
   );
 
   const goToPage = (newPage) => {
@@ -85,29 +81,29 @@ const AsmaUlHusna = () => {
         <button
           key={pageNum}
           onClick={() => goToPage(pageNum)}
-          className={`w-9 h-9 rounded-lg font-amiri font-semibold transition-colors cursor-pointer text-sm ${
-            page === pageNum
-              ? `${bgActive} ${textActive}`
-              : `${bgInactive} ${textMain} hover:${bgActive} hover:${textActive}`
+          className={`w-9 h-9 rounded-lg font-semibold transition-all cursor-pointer text-sm ${
+            safePage === pageNum
+              ? bgActive
+              : `border ${borderCol} ${textMain} opacity-75 hover:opacity-100`
           }`}
         >
-          {pageNum}
-        </button>,
+          {formatLocaleNumber(pageNum, language)}
+        </button>
       );
 
     const addEllipsis = (key) =>
       pages.push(
         <span
           key={key}
-          className={`w-9 h-9 flex items-center justify-center ${textMain} font-bold`}
+          className={`w-7 h-9 flex items-center justify-center ${textMain} opacity-50 font-bold`}
         >
           …
-        </span>,
+        </span>
       );
 
     addPage(1);
-    const leftBound = page - delta;
-    const rightBound = page + delta;
+    const leftBound = safePage - delta;
+    const rightBound = safePage + delta;
     if (leftBound > 2) addEllipsis("left");
     for (
       let i = Math.max(2, leftBound);
@@ -123,87 +119,105 @@ const AsmaUlHusna = () => {
   };
 
   const prevNextClass = (disabled) =>
-    `flex items-center justify-center w-9 h-9 rounded-lg font-amiri font-semibold transition-colors flex-shrink-0 ${
+    `flex items-center justify-center w-9 h-9 rounded-lg transition-all shrink-0 ${
       disabled
-        ? "bg-gray-200 text-gray-400 cursor-not-allowed"
-        : `${bgActive} ${textActive} hover:opacity-80`
+        ? `border ${borderCol} opacity-30 cursor-not-allowed`
+        : `${bgActive} hover:opacity-90 cursor-pointer`
     }`;
 
   return (
     <PageTransition>
       <div
         ref={containerRef}
-        className="min-h-screen flex flex-col items-center px-6 md:px-10 py-20"
+        className={`min-h-screen max-w-7xl mx-auto px-5 sm:px-8 pt-28 sm:pt-32 pb-20 ${fontClass} ${textMain}`}
       >
-        {/* Title */}
-        <h1
-          className={`asma-title text-4xl md:text-5xl lg:text-6xl ${fontClass} font-bold ${textMain} text-center mt-10 md:mt-20 md:mt-0 px-4`}
-        >
-          {language === "en" ? "Asma Ul Husna" : "আসমা উল হুসনা"}
-        </h1>
+        {/* Editorial Header */}
+        <div className="asma-header flex flex-col md:flex-row md:items-end justify-between gap-6 pb-8 mb-10 border-b border-current/12">
+          <div>
+            <h1 className="text-3xl sm:text-5xl font-bold font-amiri tracking-tight">
+              {language === "en" ? "Asma Ul Husna" : "আসমা উল হুসনা"}
+            </h1>
+            <p className="text-sm sm:text-base opacity-75 mt-2 max-w-xl">
+              {language === "en"
+                ? "The 99 Beautiful Names of Allah. Select any card to read its deeper meaning."
+                : "আল্লাহ্‌র ৯৯টি সুন্দর নাম। বিস্তারিত অর্থ জানতে যেকোনো নামে ট্যাপ করুন।"}
+            </p>
+          </div>
 
-        <div
-          className={`asma-line h-2 w-[75%] md:w-[40%] bg-gradient-to-r from-transparent ${viaMain} to-transparent rounded-2xl mt-4 mb-12`}
-        />
-
-        {/* Page info */}
-        <p className={`page-info text-xl ${textMain} mb-6 ${fontClass}`}>
-          {language === "bn"
-            ? `পৃষ্ঠা ${page} / ${totalPages}`
-            : `Page ${page} of ${totalPages}`}
-        </p>
+          <div className="w-full md:w-80">
+            <div className="relative">
+              <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50 pointer-events-none" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setPage(1);
+                }}
+                placeholder={
+                  language === "en" ? "Filter names..." : "নাম বা অর্থ খুঁজুন..."
+                }
+                className={`w-full h-11 pl-10 pr-9 rounded-xl border ${borderCol} bg-transparent text-sm font-medium outline-none transition-colors ${
+                  isDark
+                    ? "focus:border-[var(--color-text-dark)] placeholder:text-[var(--color-text-dark)]/40"
+                    : "focus:border-[var(--color-text-light)] placeholder:text-[var(--color-text-light)]/40"
+                }`}
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setPage(1);
+                  }}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1 opacity-60 hover:opacity-100 cursor-pointer"
+                  aria-label="Clear search"
+                >
+                  <FiX className="w-4 h-4" />
+                </button>
+              )}
+            </div>
+            <p className="text-xs opacity-60 mt-2 md:text-right">
+              {language === "bn"
+                ? `${formatLocaleNumber(namesList.length, language)}টি নাম · পৃষ্ঠা ${formatLocaleNumber(safePage, language)} / ${formatLocaleNumber(totalPages, language)}`
+                : `${namesList.length} names · Page ${safePage} of ${totalPages}`}
+            </p>
+          </div>
+        </div>
 
         {/* Cards */}
-        <div className="w-full max-w-6xl mb-8">
+        {paginatedData.length > 0 ? (
           <Card cardData={paginatedData} />
-        </div>
+        ) : (
+          <div className="text-center py-20 opacity-65 text-base">
+            {language === "bn" ? "কোনো নাম পাওয়া যায়নি।" : "No matching names found."}
+          </div>
+        )}
 
         {/* Pagination */}
-        <div className="flex items-center justify-center gap-1.5 mb-20 w-full max-w-sm px-4">
-          <button
-            onClick={() => goToPage(page - 1)}
-            disabled={page === 1}
-            className={prevNextClass(page === 1)}
-            aria-label="Previous page"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+        {totalPages > 1 && (
+          <div className="flex items-center justify-center gap-1.5 mt-12 flex-wrap">
+            <button
+              onClick={() => goToPage(safePage - 1)}
+              disabled={safePage === 1}
+              className={prevNextClass(safePage === 1)}
+              aria-label="Previous page"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-          </button>
+              <FiChevronLeft className="w-4 h-4" />
+            </button>
 
-          <div className="flex items-center gap-1.5">{renderPageNumbers()}</div>
+            <div className="flex items-center gap-1.5">{renderPageNumbers()}</div>
 
-          <button
-            onClick={() => goToPage(page + 1)}
-            disabled={page === totalPages}
-            className={prevNextClass(page === totalPages)}
-            aria-label="Next page"
-          >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
+            <button
+              onClick={() => goToPage(safePage + 1)}
+              disabled={safePage === totalPages}
+              className={prevNextClass(safePage === totalPages)}
+              aria-label="Next page"
             >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 5l7 7-7 7"
-              />
-            </svg>
-          </button>
-        </div>
+              <FiChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        )}
       </div>
     </PageTransition>
   );

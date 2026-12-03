@@ -1,10 +1,10 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FiArrowDown } from "react-icons/fi";
 import Form from "../Form/Form";
 import PageTransition from "../../Hooks/PageTransition";
-import CountriesArray from "../../Hooks/CountriesArray";
 import { usePageTitle } from "../../Hooks/pageName";
 import useTheme from "../../Hooks/useTheme";
 import useLanguage from "../../Hooks/useLanguage";
@@ -15,196 +15,169 @@ const Home = () => {
   usePageTitle("Home", " | Dhikr Time");
   const heroRef = useRef(null);
   const bgRef = useRef(null);
+  const contentRef = useRef(null);
   const ayahRef = useRef(null);
   const translationRef = useRef(null);
   const chapterRef = useRef(null);
-  const formRef = useRef(null);
+  const scrollCueRef = useRef(null);
+  const formSectionRef = useRef(null);
 
   const language = useLanguage();
-
   const theme = useTheme();
   const isDark = theme === "dark";
 
-  useGSAP(() => {
-    const isMobile = window.innerWidth < 768;
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
 
-    // Background slow zoom — desktop only
-    if (!isMobile) {
-      gsap.fromTo(
-        bgRef.current,
-        { scale: 1.05 },
-        { scale: 1, duration: 2.5, ease: "power2.out" },
-      );
-    }
+  const scrollToForm = () => {
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-    // Entrance animations — ALL devices
-    const tl = gsap.timeline({ delay: 0.3 });
-    tl.from(ayahRef.current, {
-      y: isMobile ? 30 : 0,
-      x: isMobile ? 0 : 40,
-      opacity: 0,
-      duration: 1,
-      ease: "power3.out",
-    })
-      .from(
-        translationRef.current,
-        {
-          y: isMobile ? 30 : 0,
-          x: isMobile ? 0 : 25,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
-        },
-        "-=0.6",
+  useGSAP(
+    () => {
+      const isMobile = window.innerWidth < 768;
+
+      if (!isMobile && bgRef.current) {
+        gsap.fromTo(
+          bgRef.current,
+          { scale: 1.07 },
+          { scale: 1, duration: 2.2, ease: "power2.out" }
+        );
+      }
+
+      const tl = gsap.timeline({ delay: 0.15, defaults: { ease: "power3.out" } });
+      tl.fromTo(
+        ayahRef.current,
+        { y: 28, opacity: 0 },
+        { y: 0, opacity: 1, duration: 0.9, clearProps: "transform" }
       )
-      .from(
-        chapterRef.current,
-        {
-          y: isMobile ? 20 : 0,
-          x: isMobile ? 0 : 25,
-          opacity: 0,
-          duration: 0.8,
-          ease: "power3.out",
-        },
-        "-=0.6",
-      )
+        .fromTo(
+          translationRef.current,
+          { y: 20, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.75, clearProps: "transform" },
+          "-=0.55"
+        )
+        .fromTo(
+          [chapterRef.current, scrollCueRef.current],
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, stagger: 0.1, clearProps: "transform" },
+          "-=0.45"
+        );
 
-      // Scroll-out animations — desktop only
-      .add(() => {
-        if (isMobile) return;
-
-        gsap.to(ayahRef.current, {
-          x: 200,
-          opacity: 0,
+      if (!isMobile && heroRef.current && contentRef.current) {
+        gsap.to(bgRef.current, {
+          yPercent: 14,
           ease: "none",
           scrollTrigger: {
             trigger: heroRef.current,
             start: "top top",
-            end: "50% top",
-            scrub: 0.4,
+            end: "bottom top",
+            scrub: true,
           },
         });
 
-        gsap.to(translationRef.current, {
-          x: -200,
-          opacity: 0,
-          ease: "none",
-          scrollTrigger: {
-            trigger: heroRef.current,
-            start: "8% top",
-            end: "50% top",
-            scrub: 0.4,
-          },
-        });
-
-        gsap.to(chapterRef.current, {
-          x: 50,
-          opacity: 0,
+        gsap.to(contentRef.current, {
+          y: -48,
+          opacity: 0.15,
           ease: "none",
           scrollTrigger: {
             trigger: heroRef.current,
             start: "15% top",
-            end: "50% top",
-            scrub: 0.4,
+            end: "bottom top",
+            scrub: true,
           },
         });
-      });
-
-    // Form slide-in — ALL devices
-    gsap.fromTo(
-      formRef.current,
-      { x: isMobile ? 0 : -100, y: isMobile ? 40 : 0, opacity: 0 },
-      {
-        x: 0,
-        y: 0,
-        opacity: 1,
-        duration: 1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: formRef.current,
-          start: "top 80%",
-          end: "top 50%",
-          toggleActions: "play none none reverse",
-        },
-      },
-    );
-  }, []);
+      }
+    },
+    { scope: heroRef }
+  );
 
   return (
     <PageTransition>
-      <div>
-        {/* ================= HERO SECTION ================= */}
-        <div
+      <div className="overflow-x-hidden">
+        {/* ================= EDITORIAL HERO ================= */}
+        <section
           ref={heroRef}
-          className="relative min-h-screen flex items-center justify-center px-[50px] overflow-hidden"
+          className="relative min-h-screen flex flex-col items-center justify-center px-5 sm:px-8 pt-24 pb-16 overflow-hidden"
         >
-          {/* Background image — switches between BG-Light.png and BG-dark.png based on theme */}
+          {/* Full-bleed custom background illustration */}
           <div
             ref={bgRef}
-            className="absolute inset-0 bg-no-repeat bg-cover bg-center transition-all duration-700"
+            className="absolute inset-0 bg-no-repeat bg-cover bg-center will-change-transform pointer-events-none"
             style={{
-              backgroundImage: isDark
-                ? "url('/images/BG-dark.png')"
-                : "url('/images/BG-light.png')",
+              backgroundImage: "url('/images/BG-light.png')",
+              opacity: isDark ? 0.24 : 0.65,
+              filter: isDark ? "invert(1) hue-rotate(160deg) saturate(0.75)" : "none",
             }}
           />
 
-          {/* Ayah Content */}
-          <div className="absolute md:top-[350px] flex flex-col items-center justify-center text-center px-6">
+          {/* Seamless edge fade into page canvas */}
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background: isDark
+                ? "linear-gradient(180deg, rgba(7,22,21,0.58) 0%, rgba(7,22,21,0.45) 45%, rgba(7,22,21,0.92) 88%, #071615 100%)"
+                : "linear-gradient(180deg, rgba(228,246,217,0.48) 0%, rgba(228,246,217,0.38) 45%, rgba(228,246,217,0.9) 88%, #e4f6d9 100%)",
+            }}
+          />
+
+          {/* Verse Content */}
+          <div
+            ref={contentRef}
+            className="relative z-10 max-w-4xl mx-auto flex flex-col items-center text-center"
+          >
             <p
               ref={ayahRef}
-              className={`text-4xl md:text-5xl lg:text-6xl font-mirza leading-relaxed ${isDark ? "text-text-dark" : "text-text-light"
-                }`}
+              dir="rtl"
+              lang="ar"
+              className={`font-arabic text-3xl sm:text-5xl md:text-[3.5rem] leading-[2.2] font-normal ${textMain}`}
             >
-              یٰۤاَیُّهَا الَّذِیۡنَ اٰمَنُوا اسۡتَعِیۡنُوۡا بِالصَّبۡرِ وَ
-              الصَّلٰوۃِ ؕ اِنَّ اللّٰهَ مَعَ الصّٰبِرِیۡنَ
+              یٰۤاَیُّہَا الَّذِیۡنَ اٰمَنُوا اسۡتَعِیۡنُوۡا بِالصَّبۡرِ وَ الصَّلٰوۃِ ؕ اِنَّ اللّٰہَ مَعَ الصّٰبِرِیۡنَ
             </p>
 
-            {language === "en" ? (
-              <p
-                ref={translationRef}
-                className={`mt-6 text-2xl md:text-3xl font-amiri font-bold px-2 md:px-6 ${isDark ? "text-text-dark" : "text-text-light"
-                  }`}
-              >
-                O you who have believed, seek help through patience and prayer.
-                Indeed, Allah is with the patient.
-              </p>
-            ) : (
-              <p
-                ref={translationRef}
-                className={`mt-6 text-xl md:text-3xl font-balooDa font-bold px-2 md:px-6 ${isDark ? "text-text-dark" : "text-text-light"
-                  }`}
-              >
-                হে ঈমানদারগণ! তোমরা সাহায্য চাও সবর ও সালাতের মাধ্যমে। নিশ্চয়ই
-                আল্লাহ্‌ সবরকারীদের সাথে আছেন।
-              </p>
-            )}
+            <p
+              ref={translationRef}
+              className={`mt-6 text-xl sm:text-2xl md:text-[1.7rem] max-w-2xl leading-relaxed font-medium ${textMain} ${
+                language === "bn" ? "font-balooDa" : "font-amiri"
+              }`}
+            >
+              {language === "en"
+                ? "O you who have believed, seek help through patience and prayer. Indeed, Allah is with the patient."
+                : "হে ঈমানদারগণ! তোমরা সাহায্য চাও সবর ও সালাতের মাধ্যমে। নিশ্চয়ই আল্লাহ্‌ সবরকারীদের সাথে আছেন।"}
+            </p>
 
-            {language === "en" ? (
-              <p
-                ref={chapterRef}
-                className={`mt-5 md:mt-10 text-xl md:text-3xl font-amiri font-normal ${isDark ? "text-text-dark" : "text-text-light"
-                  }`}
-              >
-                Al-Baqarah 2:153
-              </p>
-            ) : (
-              <p
-                ref={chapterRef}
-                className={`mt-5 md:mt-10 text-xl md:text-3xl font-balooDa font-normal ${isDark ? "text-text-dark" : "text-text-light"
-                  }`}
-              >
-                আল-বাকারা ২ঃ১৫৩
-              </p>
-            )}
+            <p
+              ref={chapterRef}
+              className={`mt-4 text-sm sm:text-base tracking-wide opacity-75 font-medium ${textMain} ${
+                language === "bn" ? "font-balooDa" : "font-sans"
+              }`}
+            >
+              {language === "en" ? "Al-Baqarah 2:153" : "আল-বাকারা ২:১৫৩"}
+            </p>
           </div>
-        </div>
 
-        {/* ================= OTHER CONTENT ================= */}
-        <div ref={formRef} className="relative">
+          {/* Subtle Bottom Scroll Cue */}
+          <button
+            ref={scrollCueRef}
+            type="button"
+            onClick={scrollToForm}
+            className={`absolute bottom-8 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 text-xs font-semibold uppercase tracking-widest opacity-70 hover:opacity-100 transition-opacity cursor-pointer ${textMain} ${
+              language === "bn" ? "font-balooDa" : "font-sans"
+            }`}
+          >
+            <span>{language === "bn" ? "সালাতের সময়" : "Prayer Times"}</span>
+            <FiArrowDown className="w-4 h-4 animate-bounce" />
+          </button>
+        </section>
+
+        {/* ================= SPLIT PRAYER WORKSPACE ================= */}
+        <section
+          ref={formSectionRef}
+          className="relative py-16 sm:py-24 scroll-mt-16"
+        >
           <Form />
-        </div>
-        <CountriesArray />
+        </section>
       </div>
     </PageTransition>
   );

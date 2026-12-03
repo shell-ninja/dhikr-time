@@ -1,123 +1,124 @@
-import { useRef, useEffect } from "react";
+import { useRef, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { FiArrowLeft, FiCheck } from "react-icons/fi";
 import PageTransition from "../../Hooks/PageTransition";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import useTheme from "../../Hooks/useTheme";
 import useLanguage from "../../Hooks/useLanguage";
-
-const methodsList = [
-  { id: 1, name: "University of Islamic Sciences, Karachi" },
-  { id: 2, name: "Islamic Society of North America" },
-  { id: 3, name: "Muslim World League" },
-  { id: 4, name: "Umm Al-Qura University, Makkah" },
-  { id: 5, name: "Egyptian General Authority of Survey" },
-  { id: 7, name: "Institute of Geophysics, Tehran" },
-  { id: 8, name: "Gulf Region" },
-  { id: 9, name: "Kuwait" },
-  { id: 10, name: "Qatar" },
-  { id: 11, name: "MUIS, Singapore" },
-  { id: 12, name: "UOIF, France" },
-  { id: 13, name: "Diyanet, Turkey" },
-  { id: 14, name: "Russia" },
-  { id: 15, name: "Moonsighting Committee Worldwide" },
-  { id: 16, name: "Dubai (experimental)" },
-  { id: 17, name: "JAKIM, Malaysia" },
-  { id: 18, name: "Tunisia" },
-  { id: 19, name: "Algeria" },
-  { id: 20, name: "KEMENAG, Indonesia" },
-  { id: 21, name: "Morocco" },
-  { id: 22, name: "Lisbon, Portugal" },
-  { id: 23, name: "Jordan" },
-];
+import { usePageTitle } from "../../Hooks/pageName";
+import { methodsList } from "../../Data/methods";
 
 const Methods = () => {
+  usePageTitle("Calculation Methods", " | Dhikr Time");
   const language = useLanguage();
   const theme = useTheme();
-  
   const isDark = theme === "dark";
-  const textMain = isDark ? "text-text-dark" : "text-text-light";
-  const borderMain = isDark ? "border-text-dark" : "border-text-light";
-  const viaMain = isDark ? "via-text-dark" : "via-text-light";
-  const bgBadge = isDark ? "bg-text-dark text-bg-dark" : "bg-text-light text-bg-light";
-  const fontClass = language === "bn" ? "font-balooDa" : "font-amiri";
 
-  const headerRef = useRef(null);
-  const cardsRef = useRef([]);
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const cardSurface = isDark ? "card-interactive-dark" : "card-interactive-light";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
+
+  const [selectedId, setSelectedId] = useState(
+    () => Number(localStorage.getItem("prayerMethod")) || 1
+  );
+
+  const containerRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
 
-  useGSAP(() => {
-    // Check if the ref exists before trying to read its children
-    if (!headerRef.current) return;
-
-    // Header animations
-    gsap.fromTo(headerRef.current.children, 
-      { y: -30, opacity: 0 },
-      {
-        y: 0,
-        opacity: 1,
-        duration: 0.8,
-        stagger: 0.1,
-        ease: "power3.out",
-      }
-    );
-
-    // Staggered card animations
-    // Filter out nulls that might happen during unmount/remount
-    const validCards = cardsRef.current.filter(Boolean);
-    if (validCards.length > 0) {
-      gsap.fromTo(validCards, 
-        { y: 40, opacity: 0 },
+  useGSAP(
+    () => {
+      if (!containerRef.current) return;
+      const cards = containerRef.current.querySelectorAll(".method-card");
+      gsap.fromTo(
+        cards,
+        { y: 16, opacity: 0 },
         {
           y: 0,
           opacity: 1,
-          duration: 0.6,
-          stagger: 0.05,
+          duration: 0.45,
+          stagger: 0.025,
           ease: "power3.out",
-          delay: 0.3,
+          clearProps: "transform",
         }
       );
-    }
-  }, []);
+    },
+    { scope: containerRef }
+  );
+
+  const handleSelectMethod = (id) => {
+    setSelectedId(id);
+    localStorage.setItem("prayerMethod", String(id));
+  };
 
   return (
     <PageTransition>
-      <div className={`flex flex-col items-center min-h-screen ${fontClass} px-5 md:px-10 pb-20`}>
-        {/* Header Section */}
-        <div ref={headerRef} className="flex flex-col items-center w-full mt-24 md:mt-32">
-          <h1 className={`text-4xl md:text-5xl lg:text-6xl font-bold ${textMain} text-center`}>
+      <div
+        ref={containerRef}
+        className={`min-h-screen max-w-7xl mx-auto px-5 sm:px-8 pt-28 pb-20 ${fontClass} ${textMain}`}
+      >
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-sm font-semibold opacity-70 hover:opacity-100 mb-6 transition-opacity"
+        >
+          <FiArrowLeft className="w-4 h-4" />
+          <span>{language === "bn" ? "সালাতের সময়ে ফিরে যান" : "Back to Prayer Times"}</span>
+        </Link>
+
+        <div className="mb-10 max-w-2xl">
+          <h1 className="text-3xl sm:text-5xl font-bold font-amiri tracking-tight">
             {language === "en" ? "Calculation Methods" : "গণনা পদ্ধতিসমূহ"}
           </h1>
-          
-          <div className={`dua-line h-2 w-[75%] md:w-[40%] bg-gradient-to-r from-transparent ${viaMain} to-transparent rounded-2xl mt-6 mb-8`} />
-          
-          <p className={`text-xl md:text-2xl text-center max-w-3xl opacity-80 ${textMain} px-4`}>
+          <p className="text-sm sm:text-base opacity-75 mt-2">
             {language === "en"
-              ? "Select the mathematical algorithm suitable for your geographic region to calculate accurate prayer times."
-              : "আপনার ভৌগলিক অঞ্চলের জন্য উপযুক্ত গাণিতিক অ্যালগরিদম নির্বাচন করুন সঠিক নামাজের সময় হিসাব করার জন্য।"}
+              ? "Select the calculation convention used in your region to set it as your default."
+              : "আপনার অঞ্চলের জন্য প্রচলিত গণনা পদ্ধতি নির্বাচন করুন।"}
           </p>
         </div>
 
-        {/* Cards Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 w-full max-w-7xl mt-16 pb-20 px-4 md:px-0">
-          {methodsList.map((method, index) => (
-            <div
-              key={method.id}
-              ref={(el) => (cardsRef.current[index] = el)}
-              className={`flex flex-col justify-start items-center bg-transparent border-2 ${borderMain} rounded-[20px] p-6 shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 group cursor-default backdrop-blur-sm`}
-            >
-              <div
-                className={`text-2xl md:text-3xl font-bold mb-4 ${bgBadge} w-16 h-16 rounded-full flex justify-center items-center shadow-md group-hover:scale-110 transition-transform duration-300`}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+          {methodsList.map((method) => {
+            const isActive = selectedId === method.id;
+            return (
+              <button
+                key={method.id}
+                type="button"
+                onClick={() => handleSelectMethod(method.id)}
+                className={`method-card text-left rounded-xl p-5 flex flex-col justify-between gap-4 cursor-pointer ${cardSurface} ${
+                  isActive
+                    ? isDark
+                      ? "!border-[var(--color-text-dark)]"
+                      : "!border-[var(--color-text-light)]"
+                    : ""
+                }`}
               >
-                {method.id}
-              </div>
-              <p className={`text-xl md:text-2xl text-center font-bold ${textMain} mt-2 leading-relaxed`}>
-                {method.name}
-              </p>
-            </div>
-          ))}
+                <div className="flex items-center justify-between w-full">
+                  <span className="text-xs font-bold tabular-nums opacity-60">
+                    #{String(method.id).padStart(2, "0")}
+                  </span>
+
+                  {isActive && (
+                    <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider">
+                      <FiCheck className="w-3.5 h-3.5" />
+                      {language === "bn" ? "সক্রিয়" : "Active"}
+                    </span>
+                  )}
+                </div>
+
+                <div>
+                  <h2 className="text-base font-bold leading-snug mb-1">
+                    {method.name}
+                  </h2>
+                  <p className="text-xs opacity-65">{method.region}</p>
+                </div>
+              </button>
+            );
+          })}
         </div>
       </div>
     </PageTransition>

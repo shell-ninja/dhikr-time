@@ -1,20 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-amiri: "Amiri", sans-serif;
-  --font-mirza: "Mirza", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-amiri: "Amiri", serif;
+  --font-arabic: "Scheherazade New", "Noto Naskh Arabic", "Amiri", serif;
+  --font-mirza: "Scheherazade New", "Noto Naskh Arabic", "Amiri", serif;
   --font-balooDa: "Baloo Da 2", sans-serif;
 
-  /* Colors */
-
-  /* Light Mode */
+  /* Light Mode Palette */
   --color-text-light: #105a59;
   --color-bg-light: #e4f6d9;
 
-  /* Dark Mode */
-  /* Background: Deep Night Blue — not pure black, easier on eyes, matches night-sky/Islamic mood */
-  --color-bg-dark: #0b1220;
-  --color-text-dark: #9bc8db;
+  /* Dark Mode Palette — deeper, eye-comfortable counterpart of Light Mode */
+  --color-bg-dark: #071615;
+  --color-text-dark: #cfe6c8;
 }
 
 * {
@@ -28,6 +27,9 @@ html {
 
 body {
   overflow-x: hidden;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */
@@ -35,10 +37,80 @@ body {
   display: none;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
 * {
   -ms-overflow-style: none;
-  /* IE and Edge */
   scrollbar-width: none;
-  /* Firefox */
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Indo-Pak Arabic Typography (BD / India / Pakistan)
+   ───────────────────────────────────────────────────────────── */
+.font-arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  unicode-bidi: isolate;
+  letter-spacing: 0 !important;
+  word-spacing: 0.05em;
+  font-feature-settings: "kern" 1, "liga" 1, "calt" 1, "mark" 1, "mkmk" 1;
+  text-rendering: optimizeLegibility;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Architectural Surfaces (Matching Light & Dark Tonal Palette)
+   ───────────────────────────────────────────────────────────── */
+.surface-light {
+  background-color: rgba(255, 255, 255, 0.42);
+  border: 1px solid rgba(16, 90, 89, 0.14);
+}
+
+.surface-dark {
+  background-color: rgba(207, 230, 200, 0.045);
+  border: 1px solid rgba(207, 230, 200, 0.14);
+}
+
+.card-interactive-light {
+  background-color: rgba(255, 255, 255, 0.36);
+  border: 1px solid rgba(16, 90, 89, 0.13);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.card-interactive-light:hover {
+  background-color: rgba(255, 255, 255, 0.62);
+  border-color: rgba(16, 90, 89, 0.35);
+  box-shadow: 0 14px 32px -16px rgba(16, 90, 89, 0.22);
+}
+
+.card-interactive-dark {
+  background-color: rgba(207, 230, 200, 0.04);
+  border: 1px solid rgba(207, 230, 200, 0.14);
+  transition:
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.card-interactive-dark:hover {
+  background-color: rgba(207, 230, 200, 0.085);
+  border-color: rgba(207, 230, 200, 0.36);
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.animate-slideDown {
+  animation: slideDown 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }

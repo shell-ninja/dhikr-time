@@ -1,28 +1,27 @@
-import { useEffect, useState } from "react";
-import "./Loader.css";
+import useTheme from "./useTheme";
 
 const Loader = () => {
-  // Get the theme from the Local Storage
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("theme") || "light",
-  );
-
-  // Listen for theme changes in localStorage
-  useEffect(() => {
-    const handleThemeChange = () => {
-      setTheme(localStorage.getItem("theme") || "light");
-    };
-    window.addEventListener("storage", handleThemeChange);
-    window.addEventListener("themeChange", handleThemeChange);
-    return () => {
-      window.removeEventListener("storage", handleThemeChange);
-      window.removeEventListener("themeChange", handleThemeChange);
-    };
-  }, []);
+  const theme = useTheme();
+  const isDark = theme === "dark";
+  const ringColor = isDark
+    ? "border-[var(--color-text-dark)]"
+    : "border-[var(--color-text-light)]";
 
   return (
-    <div className="flex justify-center items-center min-h-screen">
-      <div className={`my-20 loader-${theme}`}></div>
+    <div className="flex flex-col justify-center items-center min-h-[60vh] gap-4 py-20">
+      <div className="relative w-14 h-14 flex items-center justify-center">
+        <div
+          className={`absolute inset-0 rounded-full border-2 ${ringColor} opacity-20`}
+        />
+        <div
+          className={`absolute inset-0 rounded-full border-2 border-t-transparent ${ringColor} animate-spin`}
+        />
+        <div
+          className={`w-3 h-3 rounded-full animate-pulse ${
+            isDark ? "bg-[var(--color-text-dark)]" : "bg-[var(--color-text-light)]"
+          }`}
+        />
+      </div>
     </div>
   );
 };

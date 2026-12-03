@@ -1,196 +1,112 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import "../Form/Form.css";
+import { FiChevronDown } from "react-icons/fi";
 import useTheme from "../../Hooks/useTheme";
 import useLanguage from "../../Hooks/useLanguage";
+import { formatLocaleNumber } from "../../Hooks/localeUtils";
 
-gsap.registerPlugin(ScrollTrigger);
-
-/* ─────────────────────────────────────────────────────────────
-   useThemeAndLanguage — shared hook for both components
-───────────────────────────────────────────────────────────── */
-const useThemeAndLanguage = () => {
-  const language = useLanguage();
-
-  const theme = useTheme();
-  const isDark = theme === "dark";
-  const textMain = isDark ? "text-text-dark" : "text-text-light";
-  const borderMain = isDark ? "border-text-dark" : "border-text-light";
-  const viaMain = isDark ? "via-text-dark" : "via-text-light";
-  const bgBadge = isDark ? "bg-bg-dark" : "bg-[var(--color-bg-light)]";
-  const hoverBg = isDark ? "hover:bg-bg-dark" : "hover:bg-[var(--color-bg-light)]";
-  const fontClass = language === "en" ? "font-amiri" : "font-balooDa";
-
-  return {
-    language,
-    theme, // ← exposed so components can use font-style-${theme} etc.
-    isDark,
-    textMain,
-    borderMain,
-    viaMain,
-    bgBadge,
-    hoverBg,
-    fontClass,
-  };
-};
-
-/* ─────────────────────────────────────────────────────────────
-   Card — grid wrapper
-───────────────────────────────────────────────────────────── */
 const Card = ({ cardData }) => {
-  const { textMain } = useThemeAndLanguage();
-  const cardsRef = useRef([]);
+  const gridRef = useRef(null);
 
-  useGSAP(() => {
-    cardsRef.current.forEach((card, index) => {
-      if (!card) return;
-      const direction = index % 3 === 0 ? -100 : index % 3 === 1 ? 0 : 100;
-      gsap.from(card, {
-        x: direction,
-        y: direction === 0 ? 100 : 0,
-        opacity: 0,
-        duration: 0.3,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: card,
-          start: "top 90%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    });
-  }, [cardData]);
+  useGSAP(
+    () => {
+      if (!gridRef.current) return;
+      const cards = gridRef.current.querySelectorAll(".asma-card");
+      if (!cards.length) return;
+      gsap.fromTo(
+        cards,
+        { y: 16, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.04,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+    },
+    { scope: gridRef, dependencies: [cardData] }
+  );
 
   return (
     <div
-      className={`grid grid-cols-1 gap-6 justify-items-center font-bold ${textMain}`}
+      ref={gridRef}
+      className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 items-start"
     >
-      {cardData.map(([name, info], index) => (
-        <CardItem
-          key={name}
-          info={info}
-          index={index}
-          cardRef={(el) => (cardsRef.current[index] = el)}
-        />
+      {cardData.map((info) => (
+        <CardItem key={info.number} info={info} />
       ))}
     </div>
   );
 };
 
-/* ─────────────────────────────────────────────────────────────
-   CardItem — single expandable card
-───────────────────────────────────────────────────────────── */
-const CardItem = ({ info, cardRef }) => {
+const CardItem = ({ info }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const {
-    language,
-    theme,
-    textMain,
-    borderMain,
-    viaMain,
-    bgBadge,
-    hoverBg,
-    fontClass,
-  } = useThemeAndLanguage();
+  const language = useLanguage();
+  const theme = useTheme();
+  const isDark = theme === "dark";
 
-  // console.log(info);
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const cardSurface = isDark ? "card-interactive-dark" : "card-interactive-light";
+  const borderCol = isDark
+    ? "border-[var(--color-text-dark)]/14"
+    : "border-[var(--color-text-light)]/14";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
 
   return (
-    <div
-      ref={cardRef}
-      className={`asma-card w-full max-w-md bg-transparent border-2 ${borderMain} rounded-2xl overflow-hidden transition-all duration-300 form-style-${theme}`}
-    >
-      {/* Header — always visible */}
+    <div className={`asma-card rounded-2xl overflow-hidden ${cardSurface} ${textMain} ${fontClass}`}>
       <button
+        type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className={`w-full px-6 py-5 flex items-center justify-between ${hoverBg} transition-colors duration-200`}
+        className="w-full p-5 sm:p-6 text-left cursor-pointer"
+        aria-expanded={isOpen}
       >
-        <div className="flex items-center gap-4">
-          {/* Number badge */}
-          <span
-            className={`text-lg ${fontClass} font-bold ${textMain} ${bgBadge} w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0`}
-          >
-            {info.number}.
+        <div className="flex items-start justify-between gap-4">
+          <span className="text-xs font-bold tabular-nums opacity-55">
+            {formatLocaleNumber(String(info.number).padStart(2, "0"), language)}
           </span>
-
-          {/* Arabic name */}
           <h2
-            className={`font-normal text-5xl font-mirza tracking-wider ${textMain} text-right ml-5 font-style-${theme}`}
+            dir="rtl"
+            lang="ar"
+            className="font-arabic text-4xl sm:text-[2.65rem] leading-[1.6] text-right"
           >
             {info.name}
           </h2>
         </div>
 
-        {/* Chevron */}
-        <svg
-          className={`w-6 h-6 ${textMain} transition-transform duration-300 flex-shrink-0 ${isOpen ? "rotate-180" : ""
-            }`}
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
-        >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth={2}
-            d="M19 9l-7 7-7-7"
-          />
-        </svg>
-      </button>
-
-      {/* Expandable content */}
-      <div
-        className={`overflow-hidden transition-all duration-500 ease-in-out ${isOpen ? "max-h-[1000px] opacity-100" : "max-h-0 opacity-0"
-          }`}
-      >
-        <div className={`px-6 pb-6 space-y-4 border-t-2 ${borderMain}`}>
-          {/* Transliteration */}
-          <div className="pt-4">
-            <h4
-              className={`text-base ${fontClass} font-semibold ${textMain} mb-1`}
-            >
-              {language === "bn" ? "উচ্চারণ:" : "Transliteration:"}
-            </h4>
-            <p
-              className={`text-2xl md:text-3xl ${fontClass} font-bold tracking-wider ${textMain}`}
-            >
+        <div className="mt-4 flex items-end justify-between gap-3">
+          <div className="min-w-0">
+            <p className="text-base sm:text-lg font-bold truncate">
               {info.transliteration}
             </p>
-          </div>
-
-          <div
-            className={`h-[1px] w-full bg-gradient-to-r from-transparent ${viaMain} to-transparent rounded-full`}
-          />
-
-          {/* Translation */}
-          <div>
-            <h4
-              className={`text-base ${fontClass} font-semibold ${textMain} mb-1`}
-            >
-              {language === "bn" ? "অনুবাদ:" : "Translation:"}
-            </h4>
-            <p
-              className={`text-xl md:text-2xl ${fontClass} font-semibold ${textMain}`}
-            >
+            <p className="text-sm opacity-75 truncate mt-0.5">
               {info.translation}
             </p>
           </div>
 
-          <div
-            className={`h-[1px] w-full bg-gradient-to-r from-transparent ${viaMain} to-transparent rounded-full`}
+          <FiChevronDown
+            className={`w-4 h-4 shrink-0 opacity-60 transition-transform duration-300 mb-1 ${
+              isOpen ? "rotate-180" : ""
+            }`}
           />
+        </div>
+      </button>
 
-          {/* Meaning */}
-          <div>
-            <h4
-              className={`text-base ${fontClass} font-semibold ${textMain} mb-1`}
-            >
-              {language === "bn" ? "অর্থ:" : "Meaning:"}
-            </h4>
-            <p
-              className={`text-lg ${fontClass} font-normal leading-relaxed ${textMain}`}
-            >
+      <div
+        className={`grid transition-all duration-300 ease-out ${
+          isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className={`px-5 sm:px-6 pb-5 pt-4 border-t ${borderCol}`}>
+            <span className="text-[11px] font-bold uppercase tracking-wider opacity-55 block mb-1">
+              {language === "bn" ? "বিস্তারিত অর্থ" : "Meaning"}
+            </span>
+            <p className="text-sm opacity-85 leading-relaxed">
               {info.meaning}
             </p>
           </div>

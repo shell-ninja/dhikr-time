@@ -4,13 +4,13 @@ import Footer from "../Shared/Footer/Footer";
 
 const Main = () => {
   const location = useLocation();
-  
+
   return (
-    <div>
+    <div className="min-h-screen flex flex-col">
       <Header />
-      <div key={location.pathname}>
+      <main key={location.pathname} className="flex-1">
         <Outlet />
-      </div>
+      </main>
       <Footer />
     </div>
   );

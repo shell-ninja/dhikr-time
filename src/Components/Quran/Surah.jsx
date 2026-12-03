@@ -1,4 +1,4 @@
-import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
+import { useParams, Link, useLocation } from "react-router-dom";
 import useSWR from "swr";
 import { useEffect, useState, useRef, useMemo } from "react";
 import { useGSAP } from "@gsap/react";
@@ -10,27 +10,60 @@ import {
   FiSearch,
   FiArrowLeft,
   FiArrowUp,
+  FiCopy,
+  FiCheck,
+  FiMinus,
+  FiPlus,
 } from "react-icons/fi";
 import Loader from "../../Hooks/Loader";
+import ErrorGPT from "../../Hooks/ErrorGPT";
 import useLanguage from "../../Hooks/useLanguage";
 import useTheme from "../../Hooks/useTheme";
+import { usePageTitle } from "../../Hooks/pageName";
 import surahsData from "../../Data/surahs.json";
+import { formatLocaleNumber } from "../../Hooks/localeUtils";
 
-const fetcher = (urls) =>
-  Promise.all(urls.map((url) => fetch(url).then((res) => res.json())));
+const fetcher = async (urls) => {
+  const responses = await Promise.all(urls.map((url) => fetch(url)));
+  responses.forEach((res) => {
+    if (!res.ok) throw new Error("Failed to fetch surah");
+  });
+  return Promise.all(responses.map((res) => res.json()));
+};
+
+const FONT_SIZES = [
+  { id: "sm", className: "text-2xl sm:text-3xl leading-[2.3]" },
+  { id: "md", className: "text-3xl sm:text-4xl leading-[2.35]" },
+  { id: "lg", className: "text-4xl sm:text-5xl leading-[2.4]" },
+  { id: "xl", className: "text-5xl sm:text-6xl leading-[2.4]" },
+];
 
 const Surah = () => {
   const { id } = useParams();
   const location = useLocation();
-  const navigate = useNavigate();
   const language = useLanguage();
   const theme = useTheme();
-
   const isDark = theme === "dark";
-  const textMain = isDark ? "text-text-dark" : "text-text-light";
-  const borderMain = isDark ? "border-text-dark" : "border-text-light";
-  const fontClass =
-    language === "en" ? "font-mirza tracking-wide" : "font-balooDa";
+
+  const metaSurah = surahsData.find((s) => s.number.toString() === id);
+  usePageTitle(
+    metaSurah ? metaSurah.englishName : `Surah ${id}`,
+    " | Dhikr Time"
+  );
+
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const borderCol = isDark
+    ? "border-[var(--color-text-dark)]/14"
+    : "border-[var(--color-text-light)]/14";
+  const dropdownSurface = isDark
+    ? "bg-[var(--color-bg-dark)] border border-[var(--color-text-dark)]/22 text-[var(--color-text-dark)]"
+    : "bg-[var(--color-bg-light)] border border-[var(--color-text-light)]/22 text-[var(--color-text-light)]";
+  const bgActive = isDark
+    ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+    : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
 
   const translationEdition = language === "bn" ? 161 : 20;
 
@@ -39,129 +72,86 @@ const Surah = () => {
       `https://api.quran.com/api/v4/quran/verses/indopak?chapter_number=${id}`,
       `https://api.quran.com/api/v4/quran/translations/${translationEdition}?chapter_number=${id}`,
     ],
-    fetcher,
+    fetcher
   );
 
-  const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
+  const [currentPage, setCurrentPage] = useState(() =>
+    location.state?.jumpToAyah
+      ? Math.ceil(location.state.jumpToAyah / itemsPerPage)
+      : 1
+  );
   const containerRef = useRef(null);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [suggestions, setSuggestions] = useState([]);
-  const [jumpTarget, setJumpTarget] = useState(null);
+  const [jumpTarget, setJumpTarget] = useState(
+    () => location.state?.jumpToAyah || null
+  );
   const [showTopBtn, setShowTopBtn] = useState(false);
+  const [copiedAyah, setCopiedAyah] = useState(null);
+  const [fontIdx, setFontIdx] = useState(() => {
+    const saved = Number(localStorage.getItem("quranFontIdx"));
+    return saved >= 0 && saved < FONT_SIZES.length ? saved : 1;
+  });
 
-  // Scroll to top logic
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 400) {
-        setShowTopBtn(true);
-      } else {
-        setShowTopBtn(false);
-      }
-    };
-    window.addEventListener("scroll", handleScroll);
+    localStorage.setItem("quranFontIdx", String(fontIdx));
+  }, [fontIdx]);
+
+  useEffect(() => {
+    const handleScroll = () => setShowTopBtn(window.scrollY > 400);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const goToTop = () => {
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
-  };
-
-  // Pick up jumpToAyah from router state (e.g. from universal search)
-  useEffect(() => {
-    if (location.state?.jumpToAyah) {
-      const ayahNum = location.state.jumpToAyah;
-      const targetPage = Math.ceil(ayahNum / itemsPerPage);
-      setCurrentPage(targetPage);
-      setJumpTarget(ayahNum);
-    }
-  }, []);
-
-  // Reset page conditionally: only if we haven't just jumped.
   useEffect(() => {
     if (!jumpTarget) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-  }, [currentPage]);
+  }, [currentPage, jumpTarget]);
 
-  // Handle Ayah Jumping Effect
   useEffect(() => {
     if (jumpTarget) {
-      setTimeout(() => {
+      const timer = setTimeout(() => {
         const el = document.getElementById(`ayah-${jumpTarget}`);
         if (el) {
           el.scrollIntoView({ behavior: "smooth", block: "center" });
         }
-        setJumpTarget(null); // Clear once executed
-      }, 500); // Wait for React to render the new window layout and GSAP hooks to finish
+        setJumpTarget(null);
+      }, 400);
+      return () => clearTimeout(timer);
     }
   }, [currentPage, jumpTarget]);
 
-  // GSAP Animations
   useGSAP(
     () => {
-      if (!containerRef.current) return;
-      const ayahs = containerRef.current.querySelectorAll(".ayah-card");
-
-      gsap.from(".surah-header-text", {
-        y: -30,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: "power2.out",
-      });
-
-      gsap.from(".bismillah-text", {
-        scale: 0.9,
-        opacity: 0,
-        duration: 0.8,
-        delay: 0.3,
-        ease: "power2.out",
-      });
-
-      if (ayahs.length > 0) {
-        gsap.from(ayahs, {
-          y: 40,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.08,
-          ease: "back.out(1.5)",
-        });
-      }
+      if (!containerRef.current || isLoading) return;
+      const ayahsEls = containerRef.current.querySelectorAll(".ayah-row");
+      if (!ayahsEls.length) return;
+      gsap.fromTo(
+        ayahsEls,
+        { y: 14, opacity: 0 },
+        {
+          y: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.04,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
     },
-    { scope: containerRef, dependencies: [currentPage, isLoading] },
+    { scope: containerRef, dependencies: [currentPage, isLoading, id] }
   );
-
-  const toBengaliNumber = (num) => {
-    const bn = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-    return num
-      .toString()
-      .split("")
-      .map((d) => (bn[parseInt(d)] !== undefined ? bn[parseInt(d)] : d))
-      .join("");
-  };
-
-  const bgActive = isDark ? "bg-text-dark" : "bg-text-light";
-  const textActive = isDark ? "text-bg-dark" : "text-bg-light";
 
   const arabicData = data?.[0];
   const translationData = data?.[1];
 
-  // Quran.com API returns { verses: [...] } and { translations: [...] }
   const ayahs = useMemo(() => {
     return arabicData?.verses?.map((v) => ({
       ...v,
-      numberInSurah: parseInt(v.verse_key.split(":")[1]),
-      // Strip Private Use Area (PUA) characters because Lateef doesn't support them
-      // Add a non-breaking space before Waqf marks (U+06D6 - U+06DC) so they don't cluster on top of each other
-      text: v.text_indopak
-        .replace(/[\uE000-\uF8FF]/g, "")
-        .replace(/([\u06D6-\u06DC])/g, "\u00A0$1")
-        .replace(/([\u06D6-\u06DC])/g, "\u00A0$1"),
+      numberInSurah: parseInt(v.verse_key.split(":")[1], 10),
+      text: v.text_indopak.replace(/[\uE000-\uF8FF]/g, ""),
     }));
   }, [arabicData]);
 
@@ -172,52 +162,28 @@ const Surah = () => {
     }));
   }, [translationData]);
 
-  // Search Logic Effect
-  useEffect(() => {
-    if (searchTerm.trim().length > 2 && ayahs && translationAyahs) {
+  const suggestions = useMemo(() => {
+    if (searchTerm.trim().length > 1 && ayahs && translationAyahs) {
       const term = searchTerm.toLowerCase();
-      const matches = translationAyahs
+      return translationAyahs
         .map((tAyah, index) => ({
           transInfo: tAyah,
           arabicInfo: ayahs[index],
         }))
         .filter(
           (bundle) =>
-            // Handle possibility of empty or undefined text
             (bundle.transInfo.text &&
               bundle.transInfo.text.toLowerCase().includes(term)) ||
-            (bundle.arabicInfo.text && bundle.arabicInfo.text.includes(term)),
+            (bundle.arabicInfo?.text && bundle.arabicInfo.text.includes(searchTerm))
         )
-        .slice(0, 5); // Limit to top 5 hits
-      setSuggestions(matches);
-    } else {
-      setSuggestions([]);
+        .slice(0, 6);
     }
+    return [];
   }, [searchTerm, ayahs, translationAyahs]);
 
-  if (isLoading) {
-    return <Loader />;
-  }
-
-  if (error) {
-    return (
-      <div className="flex justify-center flex-col items-center h-[calc(100vh-100px)]">
-        <h2 className="text-2xl font-bold text-red-500 mb-4">
-          Error loading Surah
-        </h2>
-        <Link
-          to="/quran"
-          className="flex items-center gap-2 dark:text-emerald-400 text-emerald-600 hover:underline"
-        >
-          <FiArrowLeft /> Back to Surahs
-        </Link>
-      </div>
-    );
-  }
-
-  if (!arabicData || !translationData) return null;
-
-  const metaSurah = surahsData.find((s) => s.number.toString() === id);
+  if (isLoading) return <Loader />;
+  if (error) return <ErrorGPT />;
+  if (!arabicData || !translationData || !ayahs) return null;
 
   const surahName =
     language === "en" ? metaSurah?.englishName : metaSurah?.bengaliName;
@@ -226,32 +192,33 @@ const Surah = () => {
 
   const totalPages = Math.ceil(ayahs.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-
   const paginatedAyahs = ayahs.slice(startIndex, startIndex + itemsPerPage);
   const paginatedTranslationAyahs = translationAyahs.slice(
     startIndex,
-    startIndex + itemsPerPage,
+    startIndex + itemsPerPage
   );
 
-  const handleNextPage = () => {
-    if (currentPage < totalPages) setCurrentPage((prev) => prev + 1);
-  };
-
-  const handlePrevPage = () => {
-    if (currentPage > 1) setCurrentPage((prev) => prev - 1);
-  };
-
   const handleJumpToAyah = (ayahNumber) => {
-    const page = Math.ceil(ayahNumber / itemsPerPage);
+    const targetPage = Math.ceil(ayahNumber / itemsPerPage);
     setSearchTerm("");
-    setSuggestions([]);
     setJumpTarget(ayahNumber);
-    if (currentPage !== page) {
-      setCurrentPage(page);
+    if (currentPage !== targetPage) {
+      setCurrentPage(targetPage);
     }
   };
 
-  // Render Page Numbers internally now that totalPages is known
+  const handleCopyAyah = async (ayahNum, arabicText, transHtml) => {
+    const plainTrans = transHtml.replace(/<[^>]+>/g, "");
+    const payload = `${arabicText}\n\n${plainTrans}\n— ${surahName} (${id}:${ayahNum})`;
+    try {
+      await navigator.clipboard.writeText(payload);
+      setCopiedAyah(ayahNum);
+      setTimeout(() => setCopiedAyah(null), 2000);
+    } catch {
+      // Clipboard blocked
+    }
+  };
+
   const renderPageNumbers = () => {
     const pages = [];
     const delta = 1;
@@ -261,24 +228,24 @@ const Surah = () => {
         <button
           key={pageNum}
           onClick={() => setCurrentPage(pageNum)}
-          className={`w-10 h-10 rounded-[10px] font-bold transition-colors cursor-pointer text-sm shadow-none !drop-shadow-none ${fontClass} ${
+          className={`w-9 h-9 rounded-lg font-semibold transition-all cursor-pointer text-sm ${
             currentPage === pageNum
-              ? `${bgActive} ${textActive}`
-              : `bg-transparent border-2 ${borderMain} ${textMain} hover:${bgActive} hover:${textActive}`
+              ? bgActive
+              : `border ${borderCol} ${textMain} opacity-75 hover:opacity-100`
           }`}
         >
-          {language === "en" ? pageNum : toBengaliNumber(pageNum)}
-        </button>,
+          {formatLocaleNumber(pageNum, language)}
+        </button>
       );
 
     const addEllipsis = (key) =>
       pages.push(
         <span
           key={key}
-          className={`w-10 h-10 flex items-center justify-center ${textMain} font-bold`}
+          className={`w-7 h-9 flex items-center justify-center ${textMain} opacity-50 font-bold`}
         >
           …
-        </span>,
+        </span>
       );
 
     addPage(1);
@@ -299,193 +266,251 @@ const Surah = () => {
   };
 
   const prevNextClass = (disabled) =>
-    `flex items-center justify-center w-10 h-10 rounded-[10px] font-bold transition-colors flex-shrink-0 shadow-none !drop-shadow-none ${
+    `flex items-center justify-center w-9 h-9 rounded-lg transition-all shrink-0 ${
       disabled
-        ? `bg-gray-400/20 text-gray-500 cursor-not-allowed border-2 border-transparent`
-        : `${bgActive} ${textActive} hover:opacity-80 cursor-pointer`
+        ? `border ${borderCol} opacity-30 cursor-not-allowed`
+        : `${bgActive} hover:opacity-90 cursor-pointer`
     }`;
+
+  const surahNum = Number(id);
 
   return (
     <PageTransition>
       <div
         ref={containerRef}
-        className="min-h-screen py-24 px-5 md:px-10 max-w-5xl mx-auto"
+        className={`min-h-screen max-w-4xl mx-auto px-5 sm:px-8 pt-28 pb-20 ${fontClass} ${textMain}`}
       >
-        {/* Header Info */}
-        <div className="mb-12 mt-10">
+        {/* Top Bar */}
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
           <Link
             to="/quran"
-            className={`inline-block mb-6 ${textMain} hover:text-emerald-500 hover:-translate-x-1 transition-all duration-300`}
-            aria-label="Go Back"
+            className="inline-flex items-center gap-2 text-sm font-semibold opacity-70 hover:opacity-100 transition-opacity"
           >
-            <FiArrowLeft size={28} />
+            <FiArrowLeft className="w-4 h-4" />
+            <span>{language === "bn" ? "সব সূরা" : "All Surahs"}</span>
           </Link>
 
-          {/* Bismillah Header SVG or text... using simple text for now */}
-          <div className="text-center rounded-3xl p-10 bg-gradient-to-br from-emerald-500/10 to-transparent border dark:border-emerald-500/20 border-emerald-500/30 shadow-lg relative overflow-hidden">
-            <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
-            <div className="absolute bottom-0 left-0 -ml-16 -mb-16 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl"></div>
-
-            <h1
-              className={`surah-header-text text-5xl md:text-6xl font-mirza font-bold mb-3 ${textMain} relative z-10`}
+          <div className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 border ${borderCol}`}>
+            <span className="text-xs font-semibold opacity-65 px-2">
+              {language === "bn" ? "আরবি ফন্ট" : "Text Size"}
+            </span>
+            <button
+              type="button"
+              onClick={() => setFontIdx((i) => Math.max(0, i - 1))}
+              disabled={fontIdx === 0}
+              className="p-1.5 rounded hover:opacity-75 disabled:opacity-30 cursor-pointer"
+              aria-label="Decrease Arabic font size"
             >
-              {surahArabicName}
-            </h1>
-            <h2
-              className={`surah-header-text text-3xl font-bold ${textMain} opacity-90 mb-2 relative z-10 ${fontClass}`}
+              <FiMinus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setFontIdx((i) => Math.min(FONT_SIZES.length - 1, i + 1))}
+              disabled={fontIdx === FONT_SIZES.length - 1}
+              className="p-1.5 rounded hover:opacity-75 disabled:opacity-30 cursor-pointer"
+              aria-label="Increase Arabic font size"
             >
-              {surahName}
-            </h2>
-            <p
-              className={`surah-header-text text-lg opacity-75 font-semibold mb-6 relative z-10 ${textMain} ${fontClass}`}
-            >
-              {revelationType} •{" "}
-              {language === "en" ? ayahs.length : toBengaliNumber(ayahs.length)}{" "}
-              {language === "en" ? "Verses" : "আয়াত"}
-            </p>
-
-            {/* Render Bismillah if it's not Surah Al-Tawbah (9) or Al-Fatihah (which has it as verse 1) */}
-            {id !== "9" && id !== "1" && (
-              <div className="pt-6 mt-6 border-t border-dashed border-emerald-500/30">
-                <p
-                  className={`bismillah-text text-2xl md:text-3xl lg:text-5xl font-amiri mb-2 ${textMain}`}
-                >
-                  ﷽
-                </p>
-              </div>
-            )}
+              <FiPlus className="w-3.5 h-3.5" />
+            </button>
           </div>
         </div>
 
-        {/* Search Ayah Bar */}
-        <div className="w-full relative mb-12 z-20">
-          <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
-            <FiSearch className={`text-xl opacity-50 ${textMain}`} />
-          </div>
-          <input
-            type="text"
-            placeholder={
-              language === "en"
-                ? "Search translation or Arabic..."
-                : "অনুবাদ বা আরবি খুঁজুন..."
-            }
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className={`w-full py-4 pl-12 pr-4 rounded-[15px] border-2 bg-transparent focus:outline-none transition-all duration-300 font-bold ${textMain} ${fontClass} form-style-${theme} ${isDark ? "focus:bg-bg-dark/50 border-text-dark/20 focus:border-text-dark" : "focus:bg-bg-light/50 border-text-light/20 focus:border-text-light"}`}
-          />
+        {/* Mushaf Header */}
+        <div className={`py-8 border-y ${borderCol} text-center mb-8`}>
+          <h1 dir="rtl" lang="ar" className="font-arabic text-4xl sm:text-6xl mb-2">
+            {surahArabicName}
+          </h1>
+          <h2 className="text-2xl sm:text-3xl font-bold font-amiri tracking-tight">
+            {surahName}
+          </h2>
+          <p className="text-xs sm:text-sm font-semibold opacity-65 mt-1">
+            {revelationType} · {formatLocaleNumber(ayahs.length, language)}{" "}
+            {language === "en" ? "Verses" : "আয়াত"}
+          </p>
 
-          {/* Dropdown Suggestions */}
+          {id !== "9" && id !== "1" && (
+            <p dir="rtl" lang="ar" className="font-arabic text-3xl sm:text-4xl mt-6 opacity-90">
+              بِسۡمِ اللّٰہِ الرَّحۡمٰنِ الرَّحِیۡمِ
+            </p>
+          )}
+        </div>
+
+        {/* In-Surah Search */}
+        <div className="w-full relative mb-6 z-20">
+          <div className="relative">
+            <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 opacity-50 pointer-events-none" />
+            <input
+              type="text"
+              placeholder={
+                language === "en"
+                  ? "Jump to verse by keyword..."
+                  : "এই সূরায় অনুবাদ বা আরবি খুঁজুন..."
+              }
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className={`w-full h-11 pl-10 pr-4 rounded-xl border ${borderCol} bg-transparent outline-none transition-colors text-sm font-medium ${
+                isDark
+                  ? "focus:border-[var(--color-text-dark)] placeholder:text-[var(--color-text-dark)]/40"
+                  : "focus:border-[var(--color-text-light)] placeholder:text-[var(--color-text-light)]/40"
+              }`}
+            />
+          </div>
+
           {suggestions.length > 0 && (
             <div
-              className={`absolute top-full mt-3 w-full rounded-[20px] border-2 ${borderMain} overflow-hidden shadow-2xl backdrop-blur-xl z-50 form-style-${theme}`}
+              className={`absolute top-full mt-2 w-full rounded-xl overflow-hidden shadow-2xl z-50 ${dropdownSurface}`}
             >
               {suggestions.map((s, idx) => (
-                <div
+                <button
+                  type="button"
                   key={idx}
                   onClick={() => handleJumpToAyah(s.transInfo.numberInSurah)}
-                  className={`px-6 md:px-8 py-5 cursor-pointer transition-all duration-300 border-b last:border-b-0 ${borderMain} hover:bg-emerald-500/20 group`}
+                  className={`w-full text-left px-4 py-3 cursor-pointer transition-colors border-b last:border-b-0 ${borderCol} flex items-center justify-between gap-4 ${
+                    isDark
+                      ? "hover:bg-[var(--color-text-dark)]/10"
+                      : "hover:bg-[var(--color-text-light)]/8"
+                  }`}
                 >
-                  <div className="flex justify-between items-center gap-6">
-                    <p
-                      className={`truncate w-[80%] text-lg md:text-xl font-medium opacity-90 transition-colors group-hover:text-emerald-500 ${textMain} ${fontClass}`}
-                    >
-                      {s.transInfo.text}
-                    </p>
-                    <span
-                      className={`px-4 py-2 rounded-[12px] text-base md:text-lg font-bold bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 shadow-sm whitespace-nowrap`}
-                    >
-                      Ayah{" "}
-                      {language === "en"
-                        ? s.transInfo.numberInSurah
-                        : toBengaliNumber(s.transInfo.numberInSurah)}
-                    </span>
-                  </div>
-                </div>
+                  <p
+                    className="truncate text-sm opacity-90"
+                    dangerouslySetInnerHTML={{ __html: s.transInfo.text }}
+                  />
+                  <span className="text-xs font-bold opacity-65 shrink-0">
+                    {id}:{formatLocaleNumber(s.transInfo.numberInSurah, language)}
+                  </span>
+                </button>
               ))}
             </div>
           )}
         </div>
 
-        <div className="flex flex-col gap-8 items-center w-full relative z-10">
+        {/* Editorial Mushaf Reading Flow */}
+        <div className={`divide-y ${borderCol}`}>
           {paginatedAyahs.map((ayah, index) => {
             const translationAyah = paginatedTranslationAyahs[index];
             const translationText =
-              translationAyah?.text || "Translation missing";
+              translationAyah?.text || "Translation unavailable";
+            const isCopied = copiedAyah === ayah.numberInSurah;
+
             return (
-              <div
+              <article
                 key={ayah.numberInSurah}
                 id={`ayah-${ayah.numberInSurah}`}
-                className={`ayah-card flex flex-col justify-center items-center bg-transparent border-2 ${borderMain} rounded-[20px] px-8 py-10 shadow-lg hover:shadow-xl transition-shadow duration-300 w-full form-style-${theme}`}
+                className="ayah-row py-8 sm:py-10 group"
               >
-                <div className="flex flex-col w-full text-center items-center gap-8">
-                  {/* Header (Verse Number & Decor) */}
-                  <div className="flex flex-col items-center gap-2">
-                    <div
-                      className={`w-14 h-14 flex items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold text-2xl shadow-inner ${fontClass}`}
-                    >
-                      {language === "en"
-                        ? ayah.numberInSurah
-                        : toBengaliNumber(ayah.numberInSurah)}
-                    </div>
-                  </div>
+                <div className="flex items-center justify-between mb-5">
+                  <span className="text-xs font-bold tabular-nums opacity-60">
+                    {id}:{formatLocaleNumber(ayah.numberInSurah, language)}
+                  </span>
 
-                  {/* Arabic Text */}
-                  <div
-                    className={`text-5xl md:text-6xl mb-2 leading-tight md:leading-snug font-mirza ${textMain}`}
-                    dir="rtl"
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopyAyah(
+                        ayah.numberInSurah,
+                        ayah.text,
+                        translationText
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-50 group-hover:opacity-90 transition-opacity cursor-pointer"
+                    aria-label="Copy Ayah"
                   >
-                    {ayah.text}
-                  </div>
-
-                  {/* Translation Text */}
-                  <div
-                    className={`text-xl md:text-2xl leading-relaxed opacity-85 ${textMain} ${fontClass} border-t-2 border-dashed border-emerald-500/30 pt-8 w-[90%] mx-auto mt-2`}
-                    dangerouslySetInnerHTML={{ __html: translationText }}
-                  />
+                    {isCopied ? (
+                      <>
+                        <FiCheck className="w-3.5 h-3.5" />
+                        <span>{language === "bn" ? "কপি হয়েছে" : "Copied"}</span>
+                      </>
+                    ) : (
+                      <>
+                        <FiCopy className="w-3.5 h-3.5" />
+                        <span>{language === "bn" ? "কপি" : "Copy"}</span>
+                      </>
+                    )}
+                  </button>
                 </div>
-              </div>
+
+                <p
+                  dir="rtl"
+                  lang="ar"
+                  className={`font-arabic ${FONT_SIZES[fontIdx].className} text-right mb-5`}
+                >
+                  {ayah.text}
+                </p>
+
+                <div
+                  className={`text-base sm:text-lg leading-relaxed opacity-85 ${
+                    language === "bn" ? "font-balooDa" : "font-amiri sm:text-xl"
+                  }`}
+                  dangerouslySetInnerHTML={{ __html: translationText }}
+                />
+              </article>
             );
           })}
         </div>
 
-        {/* Pagination Controls */}
+        {/* Pagination */}
         {totalPages > 1 && (
-          <div className="flex justify-center items-center gap-2 mt-16 mb-8 flex-wrap">
+          <div className="flex justify-center items-center gap-1.5 mt-10 flex-wrap">
             <button
-              onClick={handlePrevPage}
+              onClick={() => currentPage > 1 && setCurrentPage((p) => p - 1)}
               disabled={currentPage === 1}
               className={prevNextClass(currentPage === 1)}
               aria-label="Previous page"
             >
-              <FiChevronLeft size={22} />
+              <FiChevronLeft className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-1.5">
-              {renderPageNumbers()}
-            </div>
+            <div className="flex items-center gap-1.5">{renderPageNumbers()}</div>
 
             <button
-              onClick={handleNextPage}
+              onClick={() =>
+                currentPage < totalPages && setCurrentPage((p) => p + 1)
+              }
               disabled={currentPage === totalPages}
               className={prevNextClass(currentPage === totalPages)}
               aria-label="Next page"
             >
-              <FiChevronRight size={22} />
+              <FiChevronRight className="w-4 h-4" />
             </button>
           </div>
         )}
 
-        {/* Go to Top Button */}
+        {/* Prev / Next Surah */}
+        <div className={`flex items-center justify-between gap-4 mt-10 pt-8 border-t ${borderCol}`}>
+          {surahNum > 1 ? (
+            <Link
+              to={`/quran/${surahNum - 1}`}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg border ${borderCol} text-sm font-semibold hover:opacity-80 transition-opacity`}
+            >
+              <FiChevronLeft className="w-4 h-4" />
+              <span>{language === "bn" ? "পূর্ববর্তী সূরা" : "Previous Surah"}</span>
+            </Link>
+          ) : (
+            <div />
+          )}
+
+          {surahNum < 114 && (
+            <Link
+              to={`/quran/${surahNum + 1}`}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-opacity hover:opacity-90 ${bgActive}`}
+            >
+              <span>{language === "bn" ? "পরবর্তী সূরা" : "Next Surah"}</span>
+              <FiChevronRight className="w-4 h-4" />
+            </Link>
+          )}
+        </div>
+
+        {/* Scroll to Top */}
         <button
-          onClick={goToTop}
-          className={`fixed bottom-5 right-5 md:bottom-8 md:right-8 z-50 p-2.5 md:p-3.5 rounded-full bg-emerald-500 text-bg-light shadow-xl hover:bg-emerald-600 hover:-translate-y-1 transition-all duration-300 flex items-center justify-center border-2 border-emerald-400 dark:border-emerald-600 ${
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          className={`fixed bottom-6 right-6 z-40 p-3 rounded-xl shadow-lg transition-all duration-300 cursor-pointer ${bgActive} ${
             showTopBtn
               ? "opacity-100 translate-y-0 visible"
-              : "opacity-0 translate-y-10 invisible"
+              : "opacity-0 translate-y-6 invisible"
           }`}
           aria-label="Go to top"
         >
-          <FiArrowUp className="w-5 h-5 md:w-6 md:h-6" />
+          <FiArrowUp className="w-4 h-4" />
         </button>
       </div>
     </PageTransition>

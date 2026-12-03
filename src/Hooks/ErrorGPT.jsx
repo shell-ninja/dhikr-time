@@ -1,93 +1,63 @@
-import { useState, useEffect } from "react";
+import { FiRefreshCw, FiWifiOff } from "react-icons/fi";
+import useTheme from "./useTheme";
+import useLanguage from "./useLanguage";
 
-const ErrorGPT = () => {
-  // ── Theme ─────────────────────────────────────────────────
-  const [theme, setTheme] = useState(
-    () => localStorage.getItem("theme") || "light",
-  );
-  useEffect(() => {
-    const handle = () => setTheme(localStorage.getItem("theme") || "light");
-    window.addEventListener("storage", handle);
-    window.addEventListener("themeChange", handle);
-    return () => {
-      window.removeEventListener("storage", handle);
-      window.removeEventListener("themeChange", handle);
-    };
-  }, []);
-
+const ErrorGPT = ({ onRetry }) => {
+  const theme = useTheme();
+  const language = useLanguage();
   const isDark = theme === "dark";
 
-  // light: #105A59  |  dark: var(--color-text-dark)
-  const primary = isDark ? "var(--color-text-dark)" : "#105A59";
-  const primaryMuted = isDark
-    ? "rgba(228, 246, 217,0.75)"
-    : "rgba(16,90,89,0.75)";
-  const arabicClass = isDark ? "text-text-dark" : "text-text-light";
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const surface = isDark ? "surface-dark" : "surface-light";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
 
   return (
-    <section
-      className="min-h-screen flex items-center justify-center px-6"
-      style={{ background: "transparent", fontFamily: "Amiri, serif" }}
-    >
-      <div className="max-w-3xl w-full text-center relative">
-        {/* Floating ring + "Error" */}
-        <div className="relative mb-10">
-          <div
-            className="w-36 h-36 mx-auto rounded-full border-4 opacity-30 animate-[float_4s_ease-in-out_infinite]"
-            style={{ borderColor: primary }}
-          />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <h1
-              className="text-6xl md:text-7xl font-bold animate-[fadeUp_0.9s_ease_forwards]"
-              style={{ color: primary }}
-            >
-              Error
-            </h1>
-          </div>
+    <section className={`min-h-[55vh] flex items-center justify-center px-6 py-16 ${fontClass}`}>
+      <div className={`max-w-lg w-full text-center rounded-2xl p-8 sm:p-10 ${surface} ${textMain}`}>
+        <div
+          className={`w-14 h-14 mx-auto mb-5 rounded-xl flex items-center justify-center ${
+            isDark
+              ? "bg-[var(--color-text-dark)]/10"
+              : "bg-[var(--color-text-light)]/10"
+          }`}
+        >
+          <FiWifiOff className="w-6 h-6" />
         </div>
 
-        {/* Arabic phrase */}
         <p
-          className={`text-2xl md:text-3xl tracking-widest ${arabicClass} mb-4 opacity-0 animate-[fadeUp_0.9s_ease_forwards]`}
-          style={{ animationDelay: "0.2s" }}
+          dir="rtl"
+          lang="ar"
+          className="font-arabic text-3xl sm:text-4xl leading-loose mb-4"
         >
           حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ
         </p>
 
-        {/* Main message */}
-        <h2
-          className="text-2xl md:text-3xl font-bold mb-3 opacity-0 animate-[fadeUp_0.9s_ease_forwards]"
-          style={{ color: primary, animationDelay: "0.35s" }}
-        >
-          Could not fetch information from the server
+        <h2 className="text-xl sm:text-2xl font-bold mb-2">
+          {language === "bn"
+            ? "সার্ভার থেকে তথ্য লোড করা যায়নি"
+            : "Could not load data from the server"}
         </h2>
 
-        {/* Description */}
-        <p
-          className="max-w-xl mx-auto mb-8 opacity-0 animate-[fadeUp_0.9s_ease_forwards]"
-          style={{ color: primaryMuted, animationDelay: "0.5s" }}
-        >
-          Please check your internet connection or try again in a few moments.
-          If the problem persists, the service may be temporarily unavailable.
+        <p className="text-sm opacity-75 mb-6 leading-relaxed">
+          {language === "bn"
+            ? "অনুগ্রহ করে আপনার ইন্টারনেট সংযোগ পরীক্ষা করুন এবং কিছুক্ষণ পর আবার চেষ্টা করুন।"
+            : "Please check your internet connection or try again in a moment."}
         </p>
 
-        {/* Actions slot */}
-        <div
-          className="flex flex-col sm:flex-row gap-4 justify-center opacity-0 animate-[fadeUp_0.9s_ease_forwards]"
-          style={{ animationDelay: "0.65s" }}
-        />
+        <button
+          onClick={onRetry || (() => window.location.reload())}
+          className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-opacity cursor-pointer hover:opacity-90 ${
+            isDark
+              ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+              : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]"
+          }`}
+        >
+          <FiRefreshCw className="w-4 h-4" />
+          <span>{language === "bn" ? "আবার চেষ্টা করুন" : "Try Again"}</span>
+        </button>
       </div>
-
-      <style>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0); }
-          50%       { transform: translateY(-12px); }
-        }
-        @keyframes fadeUp {
-          from { opacity: 0; transform: translateY(28px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
     </section>
   );
 };

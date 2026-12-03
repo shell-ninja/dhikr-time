@@ -1,60 +1,25 @@
-.form-style-light {
-  box-shadow: 10px 10px 4px var(--color-text-light);
-}
-
-.form-style-dark {
-  box-shadow: 10px 10px 4px #9bc8dba8;
-}
-
-.input-style-light,
-.input-style-dark {
-  transition: 0.3s ease-in-out;
-}
-
-.input-style-light:focus {
-  box-shadow: 10px 10px 4px var(--color-text-light);
-  transform: scale(1.1);
-}
-
-.input-style-dark:focus {
-  box-shadow: 10px 10px 4px #9bc8dba8;
-  transform: scale(1.1);
-}
-
-/* Custom scrollbar */
+/* Custom scrollbar for dropdowns */
 .dropdown-scroll::-webkit-scrollbar {
-  width: 6px;
+  width: 5px;
 }
 
 .dropdown-scroll::-webkit-scrollbar-thumb {
-  background-color: #0d3b35;
-  border-radius: 10px;
+  background-color: rgba(16, 90, 89, 0.35);
+  border-radius: 999px;
+}
+
+.dark .dropdown-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(155, 200, 219, 0.35);
 }
 
 .dropdown-scroll::-webkit-scrollbar-track {
   background: transparent;
 }
 
-@keyframes slideDown {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -100%);
-  }
-
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.animate-slideDown {
-  animation: slideDown 0.3s ease-out;
-}
-
 .input-bn::placeholder {
-  font-family: "Baloo Da", sans-serif;
+  font-family: "Baloo Da 2", sans-serif;
 }
 
 .input-en::placeholder {
-  font-family: "Amiri", serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
 }

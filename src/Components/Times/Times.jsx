@@ -1,14 +1,14 @@
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useMemo } from "react";
+import { Link } from "react-router-dom";
 import useSWR from "swr";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FiMapPin, FiCalendar } from "react-icons/fi";
 import Loader from "../../Hooks/Loader";
 import ErrorGPT from "../../Hooks/ErrorGPT";
 import useTheme from "../../Hooks/useTheme";
 import useLanguage from "../../Hooks/useLanguage";
-
-gsap.registerPlugin(ScrollTrigger);
+import { formatLocaleNumber, toBengaliNumber } from "../../Hooks/localeUtils";
 
 const fetcher = async (url) => {
   const res = await fetch(url);
@@ -20,129 +20,106 @@ const fetcher = async (url) => {
   return res.json();
 };
 
-const Times = ({ formData }) => {
-  // ── Language ──────────────────────────────────────────────
+const PRAYER_NAMES = {
+  en: {
+    Fajr: "Fajr",
+    Sunrise: "Sunrise",
+    Dhuhr: "Dhuhr",
+    Asr: "Asr",
+    Maghrib: "Maghrib",
+    Isha: "Isha",
+    Tahajjud: "Tahajjud",
+  },
+  bn: {
+    Fajr: "ফজর",
+    Sunrise: "সূর্যোদয়",
+    Dhuhr: "যুহর",
+    Asr: "আসর",
+    Maghrib: "মাগরিব",
+    Isha: "ইশা",
+    Tahajjud: "তাহাজ্জুদ",
+  },
+};
+
+const Times = ({ formData: propFormData, embedded = false }) => {
   const language = useLanguage();
-
-  // ── Theme ─────────────────────────────────────────────────
-  // const [theme, setTheme] = useState(
-  //   () => localStorage.getItem("theme") || "light",
-  // );
-  // useEffect(() => {
-  //   const handle = () =>
-  //     setTheme(localStorage.getItem("theme") || "light");
-  //   window.addEventListener("storage", handle);
-  //   window.addEventListener("themeChange", handle);
-  //   return () => {
-  //     window.removeEventListener("storage", handle);
-  //     window.removeEventListener("themeChange", handle);
-  //   };
-  // }, []);
-
   const theme = useTheme();
   const isDark = theme === "dark";
-  const textMain = isDark ? "text-text-dark" : "text-text-light";
-  const borderMain = isDark ? "border-text-dark" : "border-text-light";
-  const viaMain = isDark ? "via-text-dark" : "via-text-light";
-  const fontClass = language === "bn" ? "font-balooDa" : "font-amiri";
 
-  // ── Form data ─────────────────────────────────────────────
+  const textMain = isDark
+    ? "text-[var(--color-text-dark)]"
+    : "text-[var(--color-text-light)]";
+  const borderCol = isDark
+    ? "border-[var(--color-text-dark)]/14"
+    : "border-[var(--color-text-light)]/14";
+  const surface = isDark ? "surface-dark" : "surface-light";
+  const fontClass = language === "bn" ? "font-balooDa" : "font-sans";
+
+  const resolvedFormData = useMemo(() => {
+    if (propFormData) return propFormData;
+    try {
+      const saved = localStorage.getItem("prayerTimesFormData");
+      return saved ? JSON.parse(saved) : null;
+    } catch {
+      return null;
+    }
+  }, [propFormData]);
+
   const {
     City: city,
     Country: country,
     Latitude: lat,
     Longitude: lon,
-    Method: selectedMethod,
-    Number: schoolNum,
-  } = formData;
+    Method: selectedMethod = 1,
+    Number: schoolNum = 1,
+    School: schoolName,
+  } = resolvedFormData || {};
 
-  const dateRef = useRef(null);
-  const locationRef = useRef(null);
-  const dividerRef = useRef(null);
-  const prayerCardsRef = useRef([]);
-
-  const API_KEY = import.meta.env.VITE_SECRET_API_KEY;
-  const API = `https://islamicapi.com/api/v1/prayer-time/?lat=${lat}&lon=${lon}&method=${selectedMethod}&school=${schoolNum}&api_key=${API_KEY}`;
+  const now = new Date();
+  const todayStr = `${String(now.getDate()).padStart(2, "0")}-${String(
+    now.getMonth() + 1
+  ).padStart(2, "0")}-${now.getFullYear()}`;
+  const aladhanSchool = schoolName === "Hanafi" || schoolNum === 1 ? 1 : 0;
   const shouldFetch = Boolean(lat && lon);
+  const API = shouldFetch
+    ? `https://api.aladhan.com/v1/timings/${todayStr}?latitude=${lat}&longitude=${lon}&method=${selectedMethod}&school=${aladhanSchool}`
+    : null;
 
-  const { data, error, isLoading } = useSWR(shouldFetch ? API : null, fetcher);
-
+  const { data, error, isLoading } = useSWR(API, fetcher);
   const [nextPrayerInfo, setNextPrayerInfo] = useState(null);
+  const containerRef = useRef(null);
 
-  // ── Animations ────────────────────────────────────────────
-  useGSAP(() => {
-    if (!data) return;
-
-    const fromScrollTrigger = (ref, props) =>
-      gsap.from(ref.current, {
-        ...props,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: ref.current,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-    fromScrollTrigger(dateRef, { y: -50, opacity: 0, duration: 0.8 });
-    fromScrollTrigger(locationRef, {
-      y: -30,
-      opacity: 0,
-      duration: 0.8,
-      delay: 0.1,
-    });
-    fromScrollTrigger(dividerRef, {
-      scaleX: 0,
-      opacity: 0,
-      duration: 0.8,
-      delay: 0.2,
-    });
-
-    if (prayerCardsRef.current.length > 0) {
-      gsap.from(prayerCardsRef.current, {
-        y: 50,
-        opacity: 0,
-        duration: 0.6,
-        stagger: 0.1,
-        ease: "power3.out",
-        scrollTrigger: {
-          trigger: prayerCardsRef.current[0],
-          start: "top 90%",
-          toggleActions: "play none none reverse",
-        },
-      });
-    }
-  }, [data]);
+  useGSAP(
+    () => {
+      if (!data || !containerRef.current) return;
+      const rows = containerRef.current.querySelectorAll(".prayer-row");
+      gsap.fromTo(
+        rows,
+        { x: -12, opacity: 0 },
+        {
+          x: 0,
+          opacity: 1,
+          duration: 0.45,
+          stagger: 0.05,
+          ease: "power3.out",
+          clearProps: "transform",
+        }
+      );
+    },
+    { scope: containerRef, dependencies: [data] }
+  );
 
   useEffect(() => {
-    const dataTimes = data?.data?.times;
+    const dataTimes = data?.data?.timings;
     if (!dataTimes) return;
 
-    const translatePrayer = (name, lang) => {
-      const names = {
-        en: {
-          Fajr: "Fajr", Sunrise: "Sunrise", Dhuhr: "Dhuhr",
-          Asr: "Asr", Maghrib: "Maghrib", Isha: "Isha", Tahajjud: "Tahajjud",
-        },
-        bn: {
-          Fajr: "ফজর", Sunrise: "সূর্যোদয়", Dhuhr: "যুহর",
-          Asr: "আসর", Maghrib: "মাগরিব", Isha: "ইশা", Tahajjud: "তাহাজ্জুদ",
-        },
-      };
-      return names[lang][name];
-    };
-
-    const convertBn = (num) => {
-      const bn = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-      return num.toString().split("").map((d) => bn[parseInt(d)]).join("");
-    };
-
     const calculateNextPrayer = () => {
-      const now = new Date();
-      const currentTotalMinutes = now.getHours() * 60 + now.getMinutes();
+      const current = new Date();
+      const currentTotalSeconds =
+        current.getHours() * 3600 + current.getMinutes() * 60 + current.getSeconds();
 
       let nextFound = null;
-      let minDiff = Infinity;
+      let minDiffSeconds = Infinity;
 
       const pTimes = {
         Fajr: dataTimes.Fajr,
@@ -156,41 +133,40 @@ const Times = ({ formData }) => {
 
       Object.entries(pTimes).forEach(([pName, pTime]) => {
         if (!pTime) return;
-        const parts = pTime.split(":");
+        const cleanTime = pTime.split(" ")[0];
+        const parts = cleanTime.split(":");
         if (parts.length < 2) return;
         const h = parseInt(parts[0], 10);
         const m = parseInt(parts[1], 10);
-        let pTotalMinutes = h * 60 + m;
-        
-        if (pTotalMinutes <= currentTotalMinutes) {
-           pTotalMinutes += 24 * 60;
+        let pTotalSeconds = h * 3600 + m * 60;
+
+        if (pTotalSeconds <= currentTotalSeconds) {
+          pTotalSeconds += 24 * 3600;
         }
 
-        const diff = pTotalMinutes - currentTotalMinutes;
-        if (diff > 0 && diff < minDiff) {
-            minDiff = diff;
-            nextFound = pName;
+        const diff = pTotalSeconds - currentTotalSeconds;
+        if (diff > 0 && diff < minDiffSeconds) {
+          minDiffSeconds = diff;
+          nextFound = pName;
         }
       });
 
-      if (nextFound && minDiff !== Infinity) {
-          const hours = Math.floor(minDiff / 60);
-          const minutes = minDiff % 60;
-          let diffStrEn = "";
-          let diffStrBn = "";
-          if (hours > 0) {
-              diffStrEn = `${hours} Hour${hours > 1 ? 's' : ''} ${minutes} Minute${minutes !== 1 ? 's' : ''}`;
-              diffStrBn = `${convertBn(hours)} ঘণ্টা ${convertBn(minutes)} মিনিট`;
-          } else {
-              diffStrEn = `${minutes} Minute${minutes !== 1 ? 's' : ''}`;
-              diffStrBn = `${convertBn(minutes)} মিনিট`;
-          }
+      if (nextFound && minDiffSeconds !== Infinity) {
+        const hrs = Math.floor(minDiffSeconds / 3600);
+        const mins = Math.floor((minDiffSeconds % 3600) / 60);
+        const secs = minDiffSeconds % 60;
 
-          setNextPrayerInfo(
-            language === "bn"
-              ? { label: "পরবর্তী নামাজের সময়:", value: `${diffStrBn} (${translatePrayer(nextFound, "bn")})` }
-              : { label: "Next Prayer Time in:", value: `${diffStrEn} (${translatePrayer(nextFound, "en")})` }
-          );
+        const pad = (v) => String(v).padStart(2, "0");
+        const formattedCountdown =
+          language === "bn"
+            ? `${toBengaliNumber(pad(hrs))}:${toBengaliNumber(pad(mins))}:${toBengaliNumber(pad(secs))}`
+            : `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+
+        setNextPrayerInfo({
+          key: nextFound,
+          name: PRAYER_NAMES[language][nextFound],
+          countdown: formattedCountdown,
+        });
       }
     };
 
@@ -199,36 +175,34 @@ const Times = ({ formData }) => {
     return () => clearInterval(interval);
   }, [data, language]);
 
+  if (!resolvedFormData) {
+    return (
+      <div className={`min-h-[60vh] flex flex-col items-center justify-center px-6 py-24 text-center ${textMain} ${fontClass}`}>
+        <p className="text-xl font-semibold mb-4">
+          {language === "bn" ? "কোনো লোকেশন নির্বাচন করা হয়নি।" : "No location selected yet."}
+        </p>
+        <Link
+          to="/"
+          className={`px-5 py-2.5 rounded-xl text-sm font-semibold ${
+            isDark
+              ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+              : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]"
+          }`}
+        >
+          {language === "bn" ? "লোকেশন নির্বাচন করুন" : "Set Location"}
+        </Link>
+      </div>
+    );
+  }
+
   if (!shouldFetch) return <ErrorGPT />;
   if (isLoading) return <Loader />;
   if (error) return <ErrorGPT />;
 
   const date = data?.data?.date;
-  const times = data?.data?.times;
+  const times = data?.data?.timings;
 
   if (!date || !times) return <ErrorGPT />;
-
-  // ── Translations ──────────────────────────────────────────
-  const prayerNames = {
-    en: {
-      Fajr: "Fajr",
-      Sunrise: "Sunrise",
-      Dhuhr: "Dhuhr",
-      Asr: "Asr",
-      Maghrib: "Maghrib",
-      Isha: "Isha",
-      Tahajjud: "Tahajjud",
-    },
-    bn: {
-      Fajr: "ফজর",
-      Sunrise: "সূর্যোদয়",
-      Dhuhr: "যুহর",
-      Asr: "আসর",
-      Maghrib: "মাগরিব",
-      Isha: "ইশা",
-      Tahajjud: "তাহাজ্জুদ",
-    },
-  };
 
   const prayerTimes = {
     Fajr: times.Fajr,
@@ -240,112 +214,151 @@ const Times = ({ formData }) => {
     Tahajjud: times.Lastthird,
   };
 
-  // ── Helpers ───────────────────────────────────────────────
-  const toBengaliNumber = (num) => {
-    const bn = ["০", "১", "২", "৩", "৪", "৫", "৬", "৭", "৮", "৯"];
-    return num
-      .toString()
-      .split("")
-      .map((d) => bn[parseInt(d)])
-      .join("");
-  };
-
   const formatDate = (dateObj) => {
     if (language === "bn") {
       const monthsBn = [
-        "জানুয়ারি",
-        "ফেব্রুয়ারি",
-        "মার্চ",
-        "এপ্রিল",
-        "মে",
-        "জুন",
-        "জুলাই",
-        "আগস্ট",
-        "সেপ্টেম্বর",
-        "অক্টোবর",
-        "নভেম্বর",
-        "ডিসেম্বর",
+        "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+        "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর",
       ];
       const parts = dateObj.readable.split(" ");
-      const day = toBengaliNumber(parseInt(parts[0]));
-      const monthIndex = new Date(Date.parse(parts[1] + " 1, 2000")).getMonth();
+      const day = toBengaliNumber(parseInt(parts[0], 10));
+      const monthIndex = new Date(Date.parse(`${parts[1]} 1, 2000`)).getMonth();
       const year = toBengaliNumber(parts[2].replace(",", ""));
       return `${day} ${monthsBn[monthIndex]}, ${year}`;
     }
     return dateObj.readable;
   };
 
+  const formatHijri = (hijri) => {
+    if (!hijri) return "";
+    const day = formatLocaleNumber(hijri.day, language);
+    const year = formatLocaleNumber(hijri.year, language);
+    return `${day} ${hijri.month?.en || ""} ${year} AH`;
+  };
+
   const formatTime = (time) => {
-    const [h, m] = time.split(":").map(Number);
+    const cleanTime = time.split(" ")[0];
+    const [h, m] = cleanTime.split(":").map(Number);
     const hour = h % 12 || 12;
     const period = h >= 12 ? "PM" : "AM";
     if (language === "bn") {
-      return `${toBengaliNumber(hour)}:${toBengaliNumber(m.toString().padStart(2, "0"))} ${period}`;
+      return `${toBengaliNumber(hour)}:${toBengaliNumber(
+        m.toString().padStart(2, "0")
+      )} ${period}`;
     }
     return `${hour}:${m.toString().padStart(2, "0")} ${period}`;
   };
 
-  // ── Render ────────────────────────────────────────────────
   return (
-    <div className="flex flex-col justify-center items-center my-20">
-      <h1
-        ref={dateRef}
-        className={`text-4xl md:text-5xl font-bold ${textMain} ${fontClass}`}
-      >
-        {formatDate(date)}
-      </h1>
-
-      <h3
-        ref={locationRef}
-        className={`text-2xl md:text-3xl font-bold ${textMain} mt-3 ${fontClass} text-center`}
-      >
-        {city}, {country}
-      </h3>
-
-      {nextPrayerInfo && (
-          <div className={`flex flex-col items-center mt-4 text-center opacity-80 ${fontClass}`}>
-            <p className={`text-xl md:text-2xl font-medium ${textMain}`}>
-              {nextPrayerInfo.label}
-            </p>
-            <p className={`text-xl md:text-2xl font-bold ${textMain}`}>
-              {nextPrayerInfo.value}
-            </p>
-          </div>
-        )}
-
-      <div
-        ref={dividerRef}
-        className={`dua-line h-2 w-[75%] md:w-[40%] bg-gradient-to-r from-transparent ${viaMain} to-transparent rounded-2xl mt-4 mb-12`}
-      />
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 w-full max-w-6xl mt-8 px-4">
-        {Object.entries(prayerTimes).map(([name, time], index) => (
-          <div
-            key={name}
-            ref={(el) => (prayerCardsRef.current[index] = el)}
-            className={`flex flex-col justify-center items-center bg-transparent border-2 ${borderMain} rounded-[20px] px-10 py-6 shadow-lg hover:shadow-xl transition-shadow duration-300 form-style-${theme} ${
-              index === 6 ? "sm:col-span-2 lg:col-span-3" : ""
-            }`}
-          >
-            <div className="flex justify-center items-center gap-3 mb-2">
-              <h4 className={`text-2xl md:text-3xl font-bold ${textMain} ${fontClass}`}>
-                {prayerNames[language][name]}
-              </h4>
-              <img
-                src={`/icons/${theme}/${name}.svg`}
-                alt={name}
-                className="w-8 h-8 mb-2"
-              />
+    <div
+      ref={containerRef}
+      className={`${!embedded ? "pt-28 pb-16 px-5 max-w-4xl mx-auto" : ""} ${fontClass} ${textMain}`}
+    >
+      <div className={`rounded-2xl overflow-hidden ${surface}`}>
+        {/* Top Meta Header */}
+        <div className={`p-5 sm:p-6 border-b ${borderCol} flex flex-col sm:flex-row sm:items-end justify-between gap-4`}>
+          <div className="space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold opacity-70">
+              <FiMapPin className="w-3.5 h-3.5" />
+              <span>
+                {city}
+                {country ? `, ${country}` : ""}
+              </span>
             </div>
-            <p className={`text-3xl md:text-4xl font-bold ${textMain} ${fontClass}`}>
-              {formatTime(time)}
-            </p>
+            <h3 className="text-2xl sm:text-3xl font-bold font-amiri tracking-tight">
+              {formatDate(date)}
+            </h3>
+            {date.hijri && (
+              <p className="inline-flex items-center gap-1.5 text-xs opacity-65 font-medium">
+                <FiCalendar className="w-3 h-3" />
+                <span>{formatHijri(date.hijri)}</span>
+              </p>
+            )}
           </div>
-        ))}
+
+          {nextPrayerInfo && (
+            <div className="sm:text-right">
+              <p className="text-xs font-semibold uppercase tracking-wider opacity-65">
+                {language === "bn"
+                  ? `পরবর্তী · ${nextPrayerInfo.name}`
+                  : `Up Next · ${nextPrayerInfo.name}`}
+              </p>
+              <p className="text-2xl sm:text-3xl font-bold tabular-nums tracking-tight">
+                {nextPrayerInfo.countdown}
+              </p>
+            </div>
+          )}
+        </div>
+
+        {/* Clean Architectural Timetable Rows */}
+        <div className={`divide-y ${borderCol}`}>
+          {Object.entries(prayerTimes).map(([name, time]) => {
+            const isNext = nextPrayerInfo?.key === name;
+            const isTahajjud = name === "Tahajjud";
+
+            return (
+              <div
+                key={name}
+                className={`prayer-row px-5 sm:px-6 py-4 flex items-center justify-between gap-4 transition-colors ${
+                  isNext
+                    ? isDark
+                      ? "bg-[var(--color-text-dark)]/10"
+                      : "bg-[var(--color-text-light)]/8"
+                    : ""
+                }`}
+              >
+                <div className="flex items-center gap-3.5">
+                  <span
+                    role="img"
+                    aria-label={name}
+                    className="w-6 h-6 shrink-0 opacity-90 inline-block"
+                    style={{
+                      WebkitMaskImage: `url(/icons/light/${name}.svg)`,
+                      maskImage: `url(/icons/light/${name}.svg)`,
+                      WebkitMaskSize: "contain",
+                      maskSize: "contain",
+                      WebkitMaskRepeat: "no-repeat",
+                      maskRepeat: "no-repeat",
+                      WebkitMaskPosition: "center",
+                      maskPosition: "center",
+                      backgroundColor: "currentColor",
+                    }}
+                  />
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <span className="text-base sm:text-lg font-bold">
+                        {PRAYER_NAMES[language][name]}
+                      </span>
+                      {isNext && (
+                        <span
+                          className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+                            isDark
+                              ? "bg-[var(--color-text-dark)] text-[var(--color-bg-dark)]"
+                              : "bg-[var(--color-text-light)] text-[var(--color-bg-light)]"
+                          }`}
+                        >
+                          {language === "bn" ? "পরবর্তী" : "Next"}
+                        </span>
+                      )}
+                    </div>
+                    {isTahajjud && (
+                      <p className="text-xs opacity-60">
+                        {language === "bn" ? "রাতের শেষ তৃতীয়াংশ" : "Last third of the night"}
+                      </p>
+                    )}
+                  </div>
+                </div>
+
+                <span className="text-xl sm:text-2xl font-bold tabular-nums tracking-tight">
+                  {formatTime(time)}
+                </span>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
 };
 
 export default Times;
-
